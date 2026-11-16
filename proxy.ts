@@ -1,4 +1,5 @@
 import { accordApiPath } from '@/lib/backend-url'
+import { resolveCategorySlug } from '@/lib/catalog'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
@@ -53,9 +54,49 @@ function shouldLookup(pathname: string) {
   return !isLivePath(pathname)
 }
 
+function canonicalSearch(request: NextRequest) {
+  const url = request.nextUrl.clone()
+  const { pathname, searchParams } = url
+  let dirty = false
+  if (searchParams.has('page')) {
+    searchParams.delete('page')
+    dirty = true
+  }
+  const query = searchParams.get('q') || ''
+  if (query === '{search_term_string}' || query === '%7Bsearch_term_string%7D') {
+    searchParams.delete('q')
+    dirty = true
+  }
+  if ((pathname === '/customer-request/get-quote' || pathname === '/cart/view') && searchParams.has('id')) {
+    searchParams.delete('id')
+    dirty = true
+  }
+  const nested = pathname.match(/^\/category\/([^/]+)\/([^/]+)\/?$/)
+  if (nested) {
+    const parent = resolveCategorySlug(decodeURIComponent(nested[1]))
+    url.pathname = parent === 'all' ? '/products' : `/category/${parent}`
+    url.search = ''
+    return url
+  }
+  if (pathname === '/category/all') {
+    url.pathname = '/products'
+    url.search = ''
+    return url
+  }
+  if (dirty) {
+    url.search = searchParams.toString()
+    return url
+  }
+  return null
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (pathname === '/admin/login' || pathname.startsWith('/api/auth/')) return NextResponse.next()
+  const cleaned = canonicalSearch(request)
+  if (cleaned && (cleaned.pathname !== request.nextUrl.pathname || cleaned.search !== request.nextUrl.search)) {
+    return NextResponse.redirect(cleaned, 301)
+  }
+  if (pathname === '/admin/login' || pathname === '/jobs/apply' || pathname.startsWith('/api/auth/')) return NextResponse.next()
   if (pathname === '/api/admin/catalog-import') return NextResponse.next()
   if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
     const session = request.cookies.get('tarumed_admin')?.value

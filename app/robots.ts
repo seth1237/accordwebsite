@@ -6,8 +6,13 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/admin', '/admin/', '/api/', '/manufacturer/dashboard'],
+        allow: ['/', '/api/media/'],
+        disallow: [
+          '/admin',
+          '/admin/',
+          '/api/',
+          '/manufacturer/dashboard',
+        ],
       },
     ],
     sitemap: `${COMPANY.url}/sitemap.xml`,

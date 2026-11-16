@@ -34,8 +34,10 @@ export async function SiteFooter() {
             <Link href={ROUTES.contact}>Contact</Link>
             <Link href={ROUTES.projects}>Projects</Link>
             <Link href={ROUTES.events}>Events</Link>
+            <Link href={ROUTES.news}>Insights</Link>
             <Link href={ROUTES.quote}>Request Quote</Link>
             <Link href={ROUTES.privacy}>Privacy</Link>
+            <Link href={ROUTES.terms}>Terms</Link>
           </div>
           <div className="footer-col">
             <strong>Equipment</strong>

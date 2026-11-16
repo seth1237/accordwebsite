@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Checkout',
   description: 'Pay for selected Accord Medical Supplies equipment in Kenya by M-Pesa.',
   path: ROUTES.checkout,
+  index: false,
 })
 
 export default async function CheckoutPage() {

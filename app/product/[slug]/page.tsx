@@ -10,6 +10,7 @@ import { RelatedProducts } from '@/components/related-products'
 import { JsonLd } from '@/components/json-ld'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { displayPrice, productHref, sanitizeHtml, stripHtml } from '@/lib/catalog'
+import { legacyProductPath } from '@/lib/legacy-urls'
 import { catalogueDownloadHref } from '@/lib/content'
 import { pageMetadata, productBreadcrumbItems, productMetaDescription, productPageJsonLd } from '@/lib/seo'
 import { seoKeywordsList } from '@/lib/seo-fields'
@@ -37,6 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const product = await getCatalogProduct(slug)
+  const alias = legacyProductPath(slug)
+  if (!product && alias) redirect(alias)
   if (!product) notFound()
   if (product.slug && product.slug !== decodeURIComponent(slug)) {
     redirect(productHref(product))

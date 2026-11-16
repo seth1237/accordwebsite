@@ -7,8 +7,10 @@ export const ROUTES = {
   jobsApply: '/jobs/apply',
   news: '/news',
   contact: '/get-in-touch/contact',
-  cart: '/cart/view',
+  cart: '/customer-request/get-quote',
   quote: '/customer-request/get-quote',
+  privacy: '/privacy-policy.html',
+  terms: '/terms-conditions.html',
   checkout: '/checkout',
   account: '/account',
   accountLogin: '/account/login',
@@ -18,7 +20,6 @@ export const ROUTES = {
   manufacturers: '/manufacturers',
   manufacturersApply: '/manufacturers/apply',
   biomedical: '/biomedical-engineering-services.html',
-  privacy: '/privacy.html',
 } as const
 
 export function vacancyHref(slug: string) {

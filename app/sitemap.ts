@@ -3,6 +3,7 @@ import { categoryHref, productHref } from '@/lib/catalog'
 import { getCatalog, listEvents, listInstallations, listJobs, listOffers } from '@/lib/site-data'
 import { jobHref } from '@/lib/jobs'
 import { eventHref, installationHref, offerHref } from '@/lib/content'
+import { newsPostHref, newsPosts } from '@/lib/news'
 import { ROUTES } from '@/lib/routes'
 import { COMPANY } from '@/lib/utils'
 
@@ -22,6 +23,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}${ROUTES.events}`, lastModified: now, changeFrequency: 'weekly', priority: 0.4 },
     { url: `${base}${ROUTES.manufacturers}`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
     { url: `${base}${ROUTES.quote}`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
+    { url: `${base}${ROUTES.privacy}`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${base}${ROUTES.terms}`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${base}${ROUTES.news}`, lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
   ]
 
   try {
@@ -71,6 +75,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(item.updatedAt),
         changeFrequency: 'weekly',
         priority: 0.4,
+      })
+    }
+    for (const post of newsPosts) {
+      pages.push({
+        url: `${base}${newsPostHref(post)}`,
+        lastModified: new Date(post.isoDate),
+        changeFrequency: 'monthly',
+        priority: 0.45,
       })
     }
     for (const item of offers) {

@@ -15,6 +15,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Your account',
   description: 'View your Accord Medical Supplies account and track M-Pesa orders.',
   path: ROUTES.account,
+  index: false,
 })
 
 export default async function AccountPage() {

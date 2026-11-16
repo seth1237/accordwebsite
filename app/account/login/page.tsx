@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Sign in',
   description: 'Sign in to your Accord Medical Supplies account to track orders.',
   path: ROUTES.accountLogin,
+  index: false,
 })
 
 export default async function AccountLoginPage() {

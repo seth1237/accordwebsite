@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({
   title: 'Create an account',
   description: 'Create an Accord Medical Supplies account to track equipment orders.',
   path: ROUTES.accountRegister,
+  index: false,
 })
 
 export default async function AccountRegisterPage() {

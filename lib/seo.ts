@@ -392,7 +392,10 @@ export function organizationJsonLd() {
         publisher: { '@id': `${COMPANY.url}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',
-          target: `${COMPANY.url}/products?q={search_term_string}`,
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${COMPANY.url}/products?q={search_term_string}`,
+          },
           'query-input': 'required name=search_term_string',
         },
       },
