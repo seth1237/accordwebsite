@@ -9,9 +9,9 @@ import { ROUTES } from '@/lib/routes'
 import { COMPANY } from '@/lib/utils'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Biomedical Engineering Services in Kenya | Accord Medical',
+  title: 'Biomedical Engineering Services in Kenya | Accord Medical Supplies',
   description:
-    'Installation, calibration and maintenance of medical equipment from Accord Medical Supplies. Biomedical engineering support for hospitals and clinics in Kenya.',
+    'Biomedical engineering services in Kenya: installation, calibration and maintenance of hospital equipment from Accord Medical Supplies. Request support for your facility.',
   path: ROUTES.biomedical,
   absoluteTitle: true,
 })

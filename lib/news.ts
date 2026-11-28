@@ -1,5 +1,7 @@
 export type NewsRelated = { label: string; href: string }
 
+export type NewsStep = { title: string; copy: string }
+
 export type NewsPost = {
   slug: string
   title: string
@@ -8,6 +10,8 @@ export type NewsPost = {
   isoDate: string
   summary: string
   body: string[]
+  stepsHeading?: string
+  steps?: NewsStep[]
   related?: NewsRelated[]
 }
 
@@ -56,9 +60,9 @@ export const newsPosts: NewsPost[] = [
     tag: 'Diagnostics',
     date: '21 Jan 2025',
     isoDate: '2025-01-21',
-    title: 'Lamuno Pro immunoassay analyser for Kenyan hospital labs',
+    title: 'Lamuno Pro immunoassay analyser in Kenya',
     summary:
-      'Where CLIA immunoassay sits in a hospital laboratory, and how the Lamuno Pro is used alongside chemistry and hematology systems.',
+      'Lamuno Pro CLIA immunoassay analyser for hospital laboratories in Kenya, used alongside chemistry and hematology systems. Request a quote from Accord Medical Supplies.',
     body: [
       'Immunoassay demand in Kenyan laboratories sits next to hematology and chemistry. Facilities looking up the Lamuno Pro are usually adding CLIA testing for hormones, infectious-disease markers or other specialised assays rather than replacing a chemistry analyser.',
       'The Lamuno Pro immunoassay analyser is listed in the Accord diagnostic catalogue. Laboratories typically ask about assay menu, throughput, reagent supply and whether installation includes operator training.',
@@ -112,18 +116,55 @@ export const newsPosts: NewsPost[] = [
     tag: 'Theatre',
     date: '02 Jun 2024',
     isoDate: '2024-06-02',
-    title: 'Theatre setup: tables, suction and ICU equipment',
+    title: 'How to set up an operating theatre in Kenya',
     summary:
-      'A practical overview of operating theatre and ICU equipment hospitals request from Accord, from operating tables to patient monitors.',
+      'A practical operating theatre setup list for hospitals in Kenya: table, lights, suction, diathermy, anaesthesia and monitoring. Equipment to specify when you request a quote — not clinical advice.',
     body: [
-      'Theatre and ICU searches on this site cover operating tables, suction machines, diathermy, patient monitors and anaesthesia machines. Facilities rarely buy these as isolated items; they specify a room.',
-      'A typical theatre quote starts with the operating table, suction, electrosurgery and lighting, then adds monitoring and anaesthesia. ICU rooms lean toward beds, monitors and suction rather than a full operating table.',
-      'Accord’s theatre and intensive care catalogue is the place to browse those products together. Biomedical installation and after-sales service are handled as a separate conversation once the equipment list is agreed.',
+      'Hospitals searching for how to set up an operation theatre, or for operating theatre setup, are usually writing a procurement list rather than a surgical protocol. This page names the equipment Kenyan facilities typically quote together. It is not medical, architectural or infection-control advice.',
+      'A typical theatre quote starts with the table, lights, suction and electrosurgery, then adds anaesthesia and patient monitoring. ICU rooms lean toward beds, monitors, suction and a ventilator rather than a full operating table.',
+      'Once the list is agreed, biomedical installation and after-sales support are quoted separately. Browse the theatre and ICU catalogue, then request a quote with the room size, power supply and whether the same order includes recovery or ICU.',
+    ],
+    stepsHeading: 'Operating theatre setup list',
+    steps: [
+      {
+        title: 'Operating table',
+        copy: 'Specify an electric or hydraulic operating table for the procedures the room will run. Height, tilt and accessory rails are the usual starting points on a quote.',
+      },
+      {
+        title: 'Operating lights',
+        copy: 'Single-dome or double-dome LED lights are quoted with the table so the room is not waiting on a second purchase after the table arrives.',
+      },
+      {
+        title: 'Suction',
+        copy: 'Theatre suction is listed as a dedicated machine, separate from ward or maternity suction, so the room has backup during a case.',
+      },
+      {
+        title: 'Electrosurgery (diathermy)',
+        copy: 'A diathermy unit is commonly paired with the table and lights. Quote requests should note whether the room also needs smoke evacuation.',
+      },
+      {
+        title: 'Anaesthesia machine',
+        copy: 'Anaesthesia is specified with the theatre, not as an afterthought. Facilities usually include vaporizers, monitoring ports and whether nitrous oxide cylinders are already on site.',
+      },
+      {
+        title: 'Patient monitor',
+        copy: 'A multi-parameter monitor sits with anaesthesia for the case and can also cover recovery. ICU rooms often need a second monitor rather than sharing the theatre unit.',
+      },
+      {
+        title: 'Recovery or ICU',
+        copy: 'If the same project includes recovery or intensive care, add an ICU bed, ventilator, infusion or syringe pumps and suction rather than stretching the theatre list.',
+      },
     ],
     related: [
       { label: 'Theatre and ICU equipment', href: '/category/theatre-intensive-care-unit' },
-      { label: 'Biomedical engineering services', href: '/biomedical-engineering-services.html' },
       { label: 'Electric operating table', href: '/product/electric-operating-table-ch-t200' },
+      { label: 'Operating light (double dome)', href: '/product/operating-light-double-dome-chgled700-700' },
+      { label: 'Suction machine', href: '/product/suction-machine-7a-23d' },
+      { label: 'Diathermy machine', href: '/product/diathermy-machine-pro-esu400' },
+      { label: 'Anaesthesia machine (N5)', href: '/product/anaesthesia-machine-n5' },
+      { label: 'Patient monitor', href: '/product/7-parameters-patient-monitor' },
+      { label: 'Ventilator machine', href: '/product/ventilator-machine' },
+      { label: 'Biomedical engineering services', href: '/biomedical-engineering-services.html' },
     ],
   },
   {

@@ -12,7 +12,14 @@ import { Breadcrumbs } from '@/components/breadcrumbs'
 import { displayPrice, productHref, sanitizeHtml, stripHtml } from '@/lib/catalog'
 import { legacyProductPath } from '@/lib/legacy-urls'
 import { catalogueDownloadHref } from '@/lib/content'
-import { pageMetadata, productBreadcrumbItems, productMetaDescription, productPageJsonLd } from '@/lib/seo'
+import {
+  pageMetadata,
+  productBreadcrumbItems,
+  productMetaDescription,
+  productPageJsonLd,
+  productSeoTitle,
+  productSnippetSeo,
+} from '@/lib/seo'
 import { seoKeywordsList } from '@/lib/seo-fields'
 import { getCatalogProduct, getPriceVisibility, getRelatedProducts, listCatalogues } from '@/lib/site-data'
 import { COMPANY } from '@/lib/utils'
@@ -25,13 +32,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!product) return { title: COMPANY.name, robots: { index: false, follow: true } }
   const image = product.image || COMPANY.logo
   const description = productMetaDescription(product)
+  const seoTitle = productSeoTitle(product)
   return pageMetadata({
-    title: product.seo?.seoTitle || product.name,
+    title: seoTitle.title,
     description,
     path: productHref(product),
     image,
     keywords: seoKeywordsList(product.seo?.seoKeywords || product.seo?.focusKeyword || ''),
-    absoluteTitle: Boolean(product.seo?.seoTitle),
+    absoluteTitle: seoTitle.absolute,
   })
 }
 
@@ -56,7 +64,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const description = stripHtml(product.description)
   const detailsHtml = sanitizeHtml(product.details)
   const detailsText = stripHtml(detailsHtml)
-  const showDescription = Boolean(description && description !== detailsText)
+  const snippet = productSnippetSeo(product)
+  const showDescription = Boolean(description && description !== detailsText && description !== snippet?.lede)
   const showDetails = Boolean(detailsText)
 
   return (
@@ -77,7 +86,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div className="product-detail-grid">
               <ProductGallery product={product} />
               <div className="product-summary">
-                <h1 className="product-detail-title">{product.name}</h1>
+                <h1 className="product-detail-title">{snippet?.h1 || product.name}</h1>
                 <div className="product-meta-row">
                   {product.productType && <span className="product-chip">{product.productType}</span>}
                   {product.manufacturer && <span className="product-brand">Brand: {product.manufacturer}</span>}
@@ -96,6 +105,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 ) : null}
                 <QuoteForm product={product} catalogueHref={catalogueHref} />
                 <div className="product-tabs" id="details">
+                  {snippet?.lede ? <p className="product-lede">{snippet.lede}</p> : null}
+                  {snippet?.related?.length ? (
+                    <p className="product-related-links">
+                      {snippet.related.map((item, index) => (
+                        <span key={item.href}>
+                          {index > 0 ? ' · ' : null}
+                          <Link href={item.href}>{item.label}</Link>
+                        </span>
+                      ))}
+                    </p>
+                  ) : null}
                   {showDescription ? (
                     <>
                       <h2 className="product-copy-title">Description</h2>
@@ -110,7 +130,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       <div className="product-specs" dangerouslySetInnerHTML={{ __html: detailsHtml }} />
                     </>
                   ) : null}
-                  {!showDescription && !showDetails ? (
+                  {!snippet?.lede && !showDescription && !showDetails ? (
                     <>
                       <h2 className="sr-only">About this equipment</h2>
                       <p>

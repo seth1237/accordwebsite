@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
+import Link from 'next/link'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { CatalogBrowser } from '@/components/catalog-browser'
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: seo.title,
     description: seo.description,
     path: categoryHref(category),
+    absoluteTitle: false,
   })
 }
 
@@ -57,6 +59,22 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           <span className="kicker">Category</span>
           <h1 className="page-title">{seo.h1}</h1>
           <p className="hero-lede">{seo.lede}</p>
+          {seo.extra ? (
+            <aside className="category-extra">
+              <h2>{seo.extra.title}</h2>
+              <p>{seo.extra.copy}</p>
+              {seo.extra.links.length ? (
+                <p className="category-extra-links">
+                  {seo.extra.links.map((item, index) => (
+                    <span key={item.href}>
+                      {index > 0 ? ' · ' : null}
+                      <Link href={item.href}>{item.label}</Link>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+            </aside>
+          ) : null}
           <h2 className="section-subhead">{seo.heading}</h2>
           <div className="catalog-body">
             <Suspense>

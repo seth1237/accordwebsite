@@ -13,9 +13,9 @@ import { listJobs } from '@/lib/site-data'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Jobs at Accord Medical Supplies | Careers in Kenya',
+  title: 'Careers at Accord Medical Supplies Ltd | Kenya',
   description:
-    'Open roles at Accord Medical Supplies Ltd in Kenya. Sales, biomedical and warehouse careers with a medical equipment supplier serving hospitals and clinics.',
+    'Careers at Accord Medical Supplies Ltd in Kenya — not Accord Healthcare. Sales, biomedical and warehouse roles with a medical equipment supplier.',
   path: ROUTES.jobs,
   absoluteTitle: true,
 })
@@ -33,7 +33,10 @@ export default async function Jobs() {
           <div className="jobs-split">
             <div>
               <h1 className="page-title">Open <em>roles.</em></h1>
-              <p className="hero-lede">Join Accord Medical Supplies — careers in sales, biomedical support and warehouse operations for healthcare facilities in Kenya.</p>
+              <p className="hero-lede">
+                Careers at Accord Medical Supplies Ltd — not Accord Healthcare. Sales, biomedical support and warehouse
+                roles serving hospitals and clinics in Kenya.
+              </p>
               <div className="job-grid">
                 {jobs.map((job) => (
                   <article key={job._id} className="job-card">
@@ -68,7 +71,10 @@ export default async function Jobs() {
         ) : (
           <div className="job-apply-solo">
             <h1 className="page-title">Send your <em>CV.</em></h1>
-            <p className="hero-lede">There are no listed roles right now. Tell us who you are, choose a department and working terms, and attach your CV.</p>
+            <p className="hero-lede">
+              Careers at Accord Medical Supplies Ltd — not Accord Healthcare. There are no listed roles right now. Tell
+              us who you are, choose a department and working terms, and attach your CV.
+            </p>
             <JobApplyForm />
           </div>
         )}

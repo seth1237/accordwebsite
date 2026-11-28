@@ -51,8 +51,21 @@ export default async function NewsPostPage({ params }: { params: Promise<{ slug:
         <h1 className="page-title">{post.title}</h1>
         <p className="hero-lede">{post.date} · {post.summary}</p>
         {post.body.map((paragraph) => <p key={paragraph.slice(0, 48)}>{paragraph}</p>)}
+        {post.steps?.length ? (
+          <>
+            <h2 className="section-subhead">{post.stepsHeading || 'Equipment list'}</h2>
+            <ol className="insight-steps">
+              {post.steps.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}</strong>
+                  <p>{step.copy}</p>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : null}
         {post.related?.length ? (
-          <p>
+          <p className="insight-related">
             {post.related.map((item, index) => (
               <span key={item.href}>
                 {index > 0 ? ' · ' : null}

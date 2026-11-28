@@ -6,7 +6,7 @@ import { COMPANY } from '@/lib/utils'
 
 export const DEFAULT_TITLE = 'Accord Medical Supplies Ltd | Medical Equipment Supplier in Kenya'
 export const DEFAULT_DESCRIPTION =
-  'Accord Medical Supplies Ltd supplies medical equipment, laboratory analysers, hospital furniture and diagnostic products to hospitals and clinics in Kenya. Eldoret office, Nairobi warehouse.'
+  'Accord Medical Supplies Ltd supplies hospital, laboratory and theatre equipment in Kenya. Eldoret office and Nairobi warehouse. We are not Accord Healthcare.'
 
 export function absoluteUrl(path = '/') {
   const suffix = path.startsWith('/') ? path : `/${path}`
@@ -26,6 +26,7 @@ export function pageMetadata({
   image,
   imageType,
   index = true,
+  follow,
   absoluteTitle = false,
   type = 'website',
   keywords,
@@ -36,6 +37,7 @@ export function pageMetadata({
   image?: string
   imageType?: string
   index?: boolean
+  follow?: boolean
   absoluteTitle?: boolean
   type?: 'website' | 'article'
   keywords?: string[]
@@ -55,7 +57,7 @@ export function pageMetadata({
     description: desc,
     keywords: keywords?.length ? keywords : undefined,
     alternates: { canonical: url },
-    robots: index ? { index: true, follow: true } : { index: false, follow: false },
+    robots: { index, follow: follow ?? index },
     openGraph: {
       title,
       description: desc,
@@ -76,23 +78,35 @@ export function pageMetadata({
   }
 }
 
+export type CategorySeoLink = { label: string; href: string }
+
 export type CategorySeo = {
   title: string
   description: string
   h1: string
   lede: string
   heading: string
+  extra?: { title: string; copy: string; links: CategorySeoLink[] }
 }
 
 /** Copy mapped from 12-month Search Console queries already sending this site impressions. */
 export const CATEGORY_SEO: Record<string, CategorySeo> = {
   laboratory: {
-    title: 'Laboratory Equipment for Hospitals in Kenya',
+    title: 'Clinical Chemistry Laboratory Equipment in Kenya',
     description:
-      'Hematology, dry chemistry, coagulation and clinical chemistry analysers for hospital laboratories in Kenya. Request a quote from Accord Medical Supplies.',
-    h1: 'Laboratory equipment',
-    lede: 'Analysers and lab instruments used in Kenyan hospital and clinic laboratories, from hematology and chemistry to coagulation.',
+      'Clinical chemistry laboratory equipment for hospitals in Kenya, including semi-automated and fully automated chemistry analysers, hematology and coagulation. Request a quote.',
+    h1: 'Clinical chemistry laboratory equipment',
+    lede: 'Clinical chemistry equipment and related analysers for hospital laboratories in Kenya: semi-automated and fully automated biochemistry, dry chemistry, hematology and coagulation.',
     heading: 'Hematology, chemistry and coagulation',
+    extra: {
+      title: 'Clinical chemistry analysers',
+      copy: 'Hospital labs searching for clinical chemistry equipment usually start with a semi-automated clinical chemistry analyser and move to a fully automated biochemistry analyser as sample volume grows. Dry chemistry is listed separately for smaller benches.',
+      links: [
+        { label: 'Semi-automated clinical chemistry analyser', href: '/product/automated-biochemistry-semi' },
+        { label: 'Fully automated biochemistry analyser', href: '/product/automated-biochemistry-analyzer' },
+        { label: 'Dry chemistry analyser (SD1)', href: '/product/dry-chemistry-analyzer-sd1' },
+      ],
+    },
   },
   'diagnostic-products': {
     title: 'Diagnostic Products & Analysers',
@@ -105,10 +119,15 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
   furniture: {
     title: 'Hospital Furniture | Beds, Overbed Tables & Cabinets',
     description:
-      'Hospital beds, overbed tables, bedside cabinets and ward furniture supplied to facilities in Kenya. Request a quote from Accord Medical Supplies.',
+      'Hospital beds, overbed tables, bedside cabinets and ward furniture for facilities in Kenya. Homecare furniture and mobility aids are listed separately.',
     h1: 'Hospital furniture',
-    lede: 'Beds, overbed tables, cabinets and ward furniture for hospitals and clinics.',
+    lede: 'Beds, overbed tables, cabinets and ward furniture for hospitals and clinics. This is hospital furniture, not home furniture.',
     heading: 'Beds, tables and ward furniture',
+    extra: {
+      title: 'Looking for homecare furniture?',
+      copy: 'Wheelchairs, walking frames, commodes and other homecare furniture sit in the homecare catalogue, not on this hospital-furniture page.',
+      links: [{ label: 'Homecare furniture and mobility aids', href: '/category/homecare' }],
+    },
   },
   maternity: {
     title: 'Maternity Equipment | Delivery Beds & Newborn Care',
@@ -119,36 +138,58 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     heading: 'Delivery and newborn care',
   },
   'theatre-intensive-care-unit': {
-    title: 'Theatre & ICU Equipment',
+    title: 'ICU Machines & Theatre Equipment in Kenya',
     description:
-      'Operating tables, patient monitors, suction units and intensive care equipment for theatre and ICU departments in Kenya.',
-    h1: 'Theatre and ICU equipment',
-    lede: 'Operating tables, monitors, suction and critical-care equipment for theatre and intensive care.',
+      'ICU machines, patient monitors, ventilators, operating tables and theatre equipment for hospitals in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Theatre and ICU machines',
+    lede: 'ICU machines and theatre equipment for Kenyan hospitals: patient monitors, ventilators, operating tables, suction and related critical-care systems.',
     heading: 'Theatre, ICU and critical care',
+    extra: {
+      title: 'Operating theatre setup',
+      copy: 'If you are specifying a new theatre, start with the equipment list on the operating theatre setup insight, then browse the products below.',
+      links: [{ label: 'How to set up an operating theatre', href: '/post/the-theatre-setup' }],
+    },
   },
   'medical-training-materials': {
-    title: 'Medical Training Manikins & CPR Models',
+    title: 'Medical Training Manikins & Adult CPR Models in Kenya',
     description:
-      'Adult CPR manikins, nursing manikins and clinical training models for medical schools and hospital training programmes in Kenya.',
-    h1: 'Medical training materials',
-    lede: 'CPR and nursing manikins used by training schools and hospital education teams.',
+      'Manikins for medical training, including adult CPR manikins and nursing models, for medical schools and hospital programmes in Kenya. Request a quote.',
+    h1: 'Medical training manikins',
+    lede: 'Adult manikins, CPR training models and nursing manikins for medical schools and hospital education teams in Kenya.',
     heading: 'Manikins and training models',
   },
-  homecare: {
-    title: 'Homecare Equipment & Mobility Aids',
+  'rapid-test-kits': {
+    title: 'Rapid Test Kits in Kenya',
     description:
-      'Wheelchairs, walking frames, crutches and home-care equipment supplied to patients and facilities in Kenya.',
-    h1: 'Homecare equipment',
-    lede: 'Mobility aids and home-care equipment for patients and outpatient programmes.',
+      'Rapid test kits and diagnostic testing kits for hospitals, clinics and laboratories in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Rapid test kits',
+    lede: 'Rapid test kits and related testing kits used by hospitals, clinics and screening programmes in Kenya.',
+    heading: 'Diagnostic rapid tests',
+  },
+  homecare: {
+    title: 'Homecare Furniture & Mobility Aids in Kenya',
+    description:
+      'Homecare furniture and mobility aids in Kenya: wheelchairs, walking frames, crutches, commodes and related home-care equipment. Request a quote.',
+    h1: 'Homecare furniture and mobility aids',
+    lede: 'Homecare furniture and mobility equipment for patients and outpatient programmes in Kenya, including wheelchairs, walking frames, crutches and commodes.',
     heading: 'Mobility and home care',
   },
   imaging: {
-    title: 'Imaging Equipment | Ultrasound & X-ray',
+    title: 'Radiology Supplies & Imaging Equipment in Kenya',
     description:
-      'Ultrasound machines, C-arm and digital X-ray systems for hospitals and diagnostic centres in Kenya.',
-    h1: 'Imaging equipment',
-    lede: 'Ultrasound, C-arm and X-ray systems for imaging departments.',
+      'Radiology supplies, diagnostic ultrasound including renal Doppler studies, C-arm and digital X-ray systems for hospitals in Kenya. Request a quote.',
+    h1: 'Radiology and diagnostic ultrasound',
+    lede: 'Radiology supplies and imaging equipment for Kenyan hospitals: diagnostic ultrasound (including abdominal, obstetric and renal Doppler studies), C-arm X-ray and digital radiography.',
     heading: 'Ultrasound and X-ray',
+    extra: {
+      title: 'Diagnostic ultrasound',
+      copy: 'There is no standalone renal Doppler unit in this catalogue. Renal and vascular Doppler work is quoted on a diagnostic ultrasound machine with the matching probes. Start with the models below.',
+      links: [
+        { label: 'Danus 10 ultrasound machine', href: '/product/ultrasound-machine-danus-10' },
+        { label: 'QBit 7 ultrasound machine', href: '/product/ultrasound-machine-qbit-7' },
+        { label: 'QBit 5 ultrasound, 3 probes', href: '/product/ultrasound-machine-3-probes-qbit-5' },
+      ],
+    },
   },
   renal: {
     title: 'Renal Equipment | Dialysis Chairs',
@@ -159,11 +200,11 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     heading: 'Dialysis and renal care',
   },
   cssd: {
-    title: 'CSSD & Sterilization Equipment',
+    title: 'CSSD Equipment in Kenya',
     description:
-      'Central sterile supply equipment for hospital CSSD departments in Kenya.',
+      'CSSD equipment and sterilization systems for hospital central sterile supply departments in Kenya. Request a quote from Accord Medical Supplies.',
     h1: 'CSSD equipment',
-    lede: 'Sterilization and central sterile supply equipment for hospital CSSD teams.',
+    lede: 'CSSD equipment for hospital sterile-supply teams in Kenya, including autoclaves and related sterilization systems.',
     heading: 'Sterile supply',
   },
   dental: {
@@ -204,8 +245,126 @@ export function categorySeo(slug: string, name: string): CategorySeo {
   )
 }
 
+export type ProductSnippetSeo = {
+  title: string
+  description: string
+  h1: string
+  lede: string
+  related?: CategorySeoLink[]
+}
+
+/** Search Console product URLs with impressions and 0 CTR. Admin seoTitle / seoDescription still win. */
+export const PRODUCT_SNIPPET_SEO: Record<string, ProductSnippetSeo> = {
+  thermorolls: {
+    title: 'Thermorolls in Kenya | Accord Medical Supplies',
+    description:
+      'Thermorolls for ECG and medical printers used in hospitals and clinics in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Thermorolls',
+    lede: 'Thermorolls are thermal paper rolls for ECG machines and other medical printers in Kenyan hospitals and clinics. Request a quote for pack sizes and availability.',
+  },
+  'lamuno-pro-immunoassay-analyzer': {
+    title: 'Lamuno Pro Immunoassay Analyser in Kenya | Accord Medical Supplies',
+    description:
+      'Lamuno Pro immunoassay analyser for CLIA testing in hospital laboratories in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Lamuno Pro immunoassay analyser',
+    lede: 'The Lamuno Pro is a CLIA immunoassay analyser used in hospital laboratories in Kenya. Request a quote for assay menu, installation and reagent supply.',
+    related: [
+      {
+        label: 'Lamuno Pro insight for Kenyan labs',
+        href: '/post/lamuno-pro-immunoassay-analyzer-advanced-clia-testing-for-kenyan-labs',
+      },
+      { label: 'Laboratory equipment', href: '/category/laboratory' },
+    ],
+  },
+  'automated-biochemistry-semi': {
+    title: 'Semi-Automated Clinical Chemistry Analyser in Kenya | Accord Medical Supplies',
+    description:
+      'Semi-automated clinical chemistry analyser for hospital laboratories in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Semi-automated clinical chemistry analyser',
+    lede: 'This semi-automated clinical chemistry analyser is listed for hospital laboratories in Kenya. Request a quote for throughput, reagents, installation and after-sales support.',
+    related: [
+      { label: 'Fully automated biochemistry analyser', href: '/product/automated-biochemistry-analyzer' },
+      { label: 'Clinical chemistry laboratory equipment', href: '/category/laboratory' },
+    ],
+  },
+  'automated-biochemistry-analyzer': {
+    title: 'Fully Automated Clinical Chemistry Analyser in Kenya | Accord Medical Supplies',
+    description:
+      'Fully automated clinical chemistry analyser for hospital laboratories in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Fully automated clinical chemistry analyser',
+    lede: 'A fully automated biochemistry analyser for clinical chemistry work in Kenyan hospital labs. Request a quote when sample volume has outgrown a semi-automated system.',
+    related: [
+      { label: 'Semi-automated clinical chemistry analyser', href: '/product/automated-biochemistry-semi' },
+      { label: 'Clinical chemistry laboratory equipment', href: '/category/laboratory' },
+    ],
+  },
+  'c-arm-x-ray-machine-plx-c7600': {
+    title: 'C-arm X-ray Machine in Kenya | Accord Medical Supplies',
+    description:
+      'C-arm X-ray machine for theatre and radiology departments in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'C-arm X-ray machine',
+    lede: 'This C-arm X-ray machine is listed for theatre and radiology use in Kenyan hospitals. Request a quote for specification, installation and availability.',
+  },
+  'implant-removal-set': {
+    title: 'Implant Removal Set in Kenya | Accord Medical Supplies',
+    description:
+      'Implant removal set for orthopaedic theatre use in hospitals in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Implant removal set',
+    lede: 'An implant removal set for orthopaedic theatre teams in Kenya. Request a quote for the instrument configuration held in the Nairobi warehouse.',
+  },
+  'dental-condenser': {
+    title: 'Dental Condenser in Kenya | Accord Medical Supplies',
+    description:
+      'Dental condenser for restorative dentistry in clinics and hospitals in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Dental condenser',
+    lede: 'A dental condenser for restorative work in Kenyan dental clinics. Request a quote for availability and related dental instruments.',
+  },
+  'nitrous-cylinder': {
+    title: 'Nitrous Oxide Cylinder in Kenya | Accord Medical Supplies',
+    description:
+      'Nitrous oxide cylinder and tank supply for hospitals and clinics in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Nitrous oxide cylinder',
+    lede: 'Nitrous oxide cylinders and tanks for hospital and clinic use in Kenya. Request a quote for cylinder size, handling and delivery.',
+  },
+  'mortuary-dead-body-transfer-trolley-with-shelf': {
+    title: 'Mortuary Trolley in Kenya | Accord Medical Supplies',
+    description:
+      'Mortuary trolley with shelf for hospital and mortuary transfer in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Mortuary trolley',
+    lede: 'A mortuary trolley with a shelf for transferring the deceased in Kenyan hospitals and mortuaries. Request a quote for the model in stock.',
+  },
+  'ultrasound-machine-danus-10': {
+    title: 'Danus 10 Ultrasound Machine in Kenya | Accord Medical Supplies',
+    description:
+      'Danus 10 ultrasound machine for diagnostic imaging in hospitals and clinics in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Danus 10 ultrasound machine',
+    lede: 'The Danus 10 is a diagnostic ultrasound machine listed for hospitals and clinics in Kenya. Request a quote for probes, installation and training.',
+  },
+  'portable-dr-x-ray-machine': {
+    title: 'Portable DR X-ray Machine in Kenya | Accord Medical Supplies',
+    description:
+      'Portable DR X-ray machine for hospitals and clinics in Kenya. Request a quote from Accord Medical Supplies.',
+    h1: 'Portable DR X-ray machine',
+    lede: 'A portable digital radiography X-ray machine for hospitals and clinics in Kenya. Request a quote for specification and installation.',
+  },
+}
+
+export function productSnippetSeo(product: Pick<CatalogProduct, 'slug'>) {
+  return PRODUCT_SNIPPET_SEO[product.slug]
+}
+
+export function productSeoTitle(product: CatalogProduct) {
+  const admin = product.seo?.seoTitle?.trim()
+  if (admin) return { title: admin, absolute: true }
+  const mapped = productSnippetSeo(product)
+  if (mapped) return { title: mapped.title, absolute: true }
+  return { title: product.name, absolute: false }
+}
+
 export function productMetaDescription(product: CatalogProduct) {
   if (product.seo?.seoDescription) return truncateMeta(product.seo.seoDescription)
+  const mapped = productSnippetSeo(product)
+  if (mapped) return truncateMeta(mapped.description)
   if (product.description) return truncateMeta(product.description)
   const brand = product.manufacturer ? `${product.manufacturer} ` : ''
   const category = product.categoryName || 'medical equipment'

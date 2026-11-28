@@ -42,6 +42,16 @@ export default async function AboutPage() {
           {COMPANY.name} supplies medical equipment and laboratory products to hospitals and clinics in Kenya.
           The sales office is in Eldoret; the warehouse is on Baba Dogo Road in Nairobi.
         </p>
+        <aside className="about-not-healthcare">
+          <strong>Not Accord Healthcare.</strong>
+          <p>
+            We are Accord Medical Supplies Ltd, a Kenyan hospital equipment supplier. We do not manufacture
+            or sell Accord Healthcare pharmaceuticals.{' '}
+            <Link href={ROUTES.products}>Browse equipment</Link>
+            {' · '}
+            <Link href={ROUTES.contact}>Contact us</Link>
+          </p>
+        </aside>
         <CompanyProfileBook pages={profile} />
         <h2 className="section-subhead">What we do</h2>
         <div className="post-grid about-services">
