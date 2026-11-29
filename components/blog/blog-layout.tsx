@@ -8,7 +8,7 @@ import { ProductCTA } from '@/components/blog/product-cta'
 import { RelatedProducts } from '@/components/blog/related-products'
 import { TableOfContents } from '@/components/blog/table-of-contents'
 import { WhatsAppCTA } from '@/components/blog/whatsapp-cta'
-import { blogCategoryHref, blogHref, type BlogPost } from '@/lib/blog'
+import { blogCategoryHref, blogHref, isUsableBlogImage, type BlogPost } from '@/lib/blog'
 import { type CatalogProduct } from '@/lib/catalog'
 import { ROUTES } from '@/lib/routes'
 import { COMPANY } from '@/lib/utils'
@@ -73,10 +73,12 @@ export function BlogLayout({
           <span>{post.readingTime} min read</span>
           <Link href={blogCategoryHref(post.category)} className="blog-chip">{post.category}</Link>
         </p>
-        <figure className="blog-hero-image">
-          <img src={post.featuredImage} alt={post.featuredImageAlt} width={1200} height={630} />
-          <figcaption>{post.featuredImageAlt}</figcaption>
-        </figure>
+        {isUsableBlogImage(post.featuredImage) ? (
+          <figure className="blog-hero-image">
+            <img src={post.featuredImage} alt={post.featuredImageAlt} width={1200} height={630} />
+            <figcaption>{post.featuredImageAlt}</figcaption>
+          </figure>
+        ) : null}
       </header>
       <TableOfContents headings={post.headings} />
       <div className="blog-body" dangerouslySetInnerHTML={{ __html: beforeMid || '' }} />

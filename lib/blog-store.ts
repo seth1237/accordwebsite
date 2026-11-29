@@ -66,7 +66,7 @@ async function toPost(doc: StoredBlogDoc): Promise<BlogPost | null> {
     ...doc,
     authorName: doc.authorName || COMPANY.name,
     authorRole: doc.authorRole || 'Sales & Biomedical Team',
-    featuredImage: doc.featuredImage || '/logo.png',
+    featuredImage: doc.featuredImage && !doc.featuredImage.includes('logo') ? doc.featuredImage : '',
     featuredImageAlt: doc.featuredImageAlt || `${doc.title} - Accord Medical Supplies`,
   })
   if (!parsed.success) {
@@ -123,7 +123,7 @@ export function parseBlogForm(form: FormData, existing?: StoredBlogDoc | null): 
     secondaryKeywords: split('secondaryKeywords', existing?.secondaryKeywords || ['Kenya hospitals', 'request a quote']),
     category: String(form.get('category') || existing?.category || 'Buying Guides & Prices in Kenya'),
     tags: split('tags', existing?.tags || []),
-    featuredImage: String(form.get('featuredImage') || existing?.featuredImage || '/logo.png'),
+    featuredImage: String(form.get('featuredImage') || existing?.featuredImage || '').replace(/.*logo\.png$/i, ''),
     featuredImageAlt: String(form.get('featuredImageAlt') || existing?.featuredImageAlt || `${title} - Accord Medical Supplies`),
     authorName: String(form.get('authorName') || existing?.authorName || COMPANY.name).trim(),
     authorRole: String(form.get('authorRole') || existing?.authorRole || 'Sales & Biomedical Team').trim(),
@@ -227,6 +227,51 @@ export async function updateStoredBlog(id: string, input: Omit<StoredBlogDoc, '_
   }
   await bustCache()
   return saved
+}
+
+export async function seedMissingBlogPosts(posts: BlogPost[]) {
+  if (!posts.length) return
+  if (!isMysqlConfigured() && !isMongoConfigured()) return
+  const existing = await listStoredBlogDocs(false)
+  const slugs = new Set(existing.map((doc) => doc.slug))
+  for (const post of posts) {
+    if (slugs.has(post.slug)) continue
+    const payload: Omit<StoredBlogDoc, '_id'> = {
+      published: post.published !== false,
+      bodyMarkdown: post.bodyMarkdown,
+      slug: post.slug,
+      title: post.title,
+      metaTitle: post.metaTitle,
+      metaDescription: post.metaDescription,
+      focusKeyword: post.focusKeyword,
+      secondaryKeywords: post.secondaryKeywords,
+      category: post.category,
+      tags: post.tags,
+      featuredImage: post.featuredImage && !post.featuredImage.includes('logo') ? post.featuredImage : '',
+      featuredImageAlt: post.featuredImageAlt,
+      authorName: post.authorName,
+      authorRole: post.authorRole,
+      publishedDate: post.publishedDate,
+      updatedDate: post.updatedDate,
+      readingTime: post.readingTime,
+      isFeatured: post.isFeatured,
+      primaryCTA: post.primaryCTA,
+      secondaryCTA: post.secondaryCTA,
+      whatsappCTA: post.whatsappCTA,
+      relatedProducts: post.relatedProducts,
+      relatedBlogs: post.relatedBlogs,
+      faq: post.faq,
+      noindex: post.noindex,
+      intro: post.intro,
+    }
+    const error = await validateStoredBlog(payload)
+    if (error) {
+      console.warn(`[blog] skip seed ${post.slug}: ${error}`)
+      continue
+    }
+    await createStoredBlog(payload, true)
+    slugs.add(post.slug)
+  }
 }
 
 export async function deleteStoredBlog(id: string): Promise<StoredBlogDoc | null> {

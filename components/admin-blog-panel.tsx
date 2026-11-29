@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BLOG_CATEGORIES, blogHref, defaultBlogFaq, slugifyBlogTitle, type BlogPost } from '@/lib/blog'
+import { BLOG_CATEGORIES, blogHref, defaultBlogFaq, isUsableBlogImage, slugifyBlogTitle, type BlogPost } from '@/lib/blog'
 import { COMPANY } from '@/lib/utils'
 
 type ProductOption = { slug: string; name: string }
@@ -92,7 +92,7 @@ export function AdminBlogPanel({ posts, products }: { posts: BlogPost[]; product
             return (
               <article key={key} className="admin-product-block">
                 <button type="button" className={`admin-product${selectedKey === key ? ' is-selected' : ''}`} onClick={() => { setSelectedKey(key); setMessage('') }}>
-                  <img src={post.featuredImage || '/logo.png'} alt="" />
+                  {isUsableBlogImage(post.featuredImage) ? <img src={post.featuredImage} alt="" /> : <span className="admin-job-placeholder" />}
                   <div>
                     <b>{post.title}</b>
                     <small>
@@ -157,7 +157,7 @@ export function AdminBlogPanel({ posts, products }: { posts: BlogPost[]; product
           </div>
           <label>Featured image
             <input type="file" name="cover" accept="image/*" />
-            <input type="hidden" name="featuredImage" defaultValue={values?.featuredImage || '/logo.png'} />
+            <input type="hidden" name="featuredImage" defaultValue={isUsableBlogImage(values?.featuredImage) ? values?.featuredImage : ''} />
           </label>
           <label>Body (Markdown)
             <textarea

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { BlogLayout } from '@/components/blog/blog-layout'
-import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/blog'
+import { getAllPosts, getPostBySlug, getRelatedPosts, isUsableBlogImage } from '@/lib/blog'
 import { pageMetadata } from '@/lib/seo'
 import { getCatalog, getPriceVisibility } from '@/lib/site-data'
 import { COMPANY } from '@/lib/utils'
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: post.metaTitle,
     description: post.metaDescription,
     path: `/blog/${post.slug}`,
-    image: post.featuredImage,
+    image: isUsableBlogImage(post.featuredImage) ? post.featuredImage : undefined,
     absoluteTitle: true,
     type: 'article',
     index: post.noindex ? false : true,

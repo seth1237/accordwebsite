@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { BarChart3, Eye, MousePointerClick, Package, ShoppingCart } from 'lucide-react'
 import { productImageSrc } from '@/lib/catalog'
 import { getCategoryPerformance, getFullCatalog, getVisitorStats } from '@/lib/site-data'
@@ -38,7 +39,9 @@ export default async function AdminOverviewPage() {
           <span className="admin-eyebrow">Accord Medical Supplies</span>
           <h1>Overview</h1>
         </div>
-        <div className="admin-user"><span className="status-dot" /> ERP connected</div>
+        <div className="admin-user">
+          <Link href="/admin/blog" className="button button-primary button-compact">Blog posts</Link>
+        </div>
       </header>
       <div className="admin-stats">
         <div><Package /><span><b>{catalog.products.length}</b><small>ERP products</small></span></div>

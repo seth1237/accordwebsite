@@ -411,6 +411,15 @@ export function productImageSrc(product: Pick<CatalogProduct, 'image' | 'images'
   return shopPhoto || PLACEHOLDER_IMAGE
 }
 
+export function productPhotoUrl(product: Pick<CatalogProduct, 'image' | 'images' | 'imageAssets'> | null | undefined) {
+  if (!product) return ''
+  const src = productImageSrc(product)
+  if (!src || src === PLACEHOLDER_IMAGE) return ''
+  const lower = src.toLowerCase()
+  if (lower.includes('/logo.png') || lower.includes('/logo.') || lower.endsWith('product-placeholder.svg')) return ''
+  return src
+}
+
 export function productSearchText(product: Pick<CatalogProduct, 'name' | 'categoryName' | 'manufacturer' | 'productType' | 'description'>) {
   return [product.name, product.categoryName, product.manufacturer, product.productType, product.description]
     .filter(Boolean)

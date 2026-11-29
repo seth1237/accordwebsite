@@ -6,6 +6,7 @@ import { marked } from 'marked'
 import { newsPosts } from '@/lib/news'
 import { ROUTES } from '@/lib/routes'
 import { COMPANY } from '@/lib/utils'
+import { productPhotoUrl, type CatalogProduct } from '@/lib/catalog'
 
 export const BLOG_CATEGORIES = [
   'Hospital Equipment',
@@ -44,7 +45,7 @@ const frontmatterSchema = z.object({
   secondaryKeywords: z.array(z.string().min(2)).min(2).max(8),
   category: z.enum(BLOG_CATEGORIES),
   tags: z.array(z.string()).optional(),
-  featuredImage: z.string().min(1),
+  featuredImage: z.preprocess((value) => String(value || ''), z.string()),
   featuredImageAlt: z.string().min(8),
   authorName: z.string().min(3),
   authorRole: z.string().min(3),
@@ -269,7 +270,7 @@ function newsToBlog(): BlogPost[] {
       secondaryKeywords: [post.tag, 'Kenya hospitals', 'request a quote'],
       category,
       tags: [post.tag],
-      featuredImage: '/logo.png',
+      featuredImage: '',
       featuredImageAlt: `${post.title} - Accord Medical Supplies`,
       authorName: COMPANY.name,
       authorRole: 'Sales & Biomedical Team',
@@ -315,8 +316,9 @@ export async function getAllPosts(options?: { includeDrafts?: boolean }): Promis
   const fromNews = newsToBlog()
   let stored: BlogPost[] = []
   try {
-    const { listStoredBlogPosts } = await import('@/lib/blog-store')
-    stored = await listStoredBlogPosts(true)
+    const store = await import('@/lib/blog-store')
+    await store.seedMissingBlogPosts([...mdx, ...fromNews])
+    stored = await store.listStoredBlogPosts(true)
   } catch (error) {
     console.warn('[blog] stored posts unavailable', error instanceof Error ? error.message : error)
   }
@@ -325,7 +327,12 @@ export async function getAllPosts(options?: { includeDrafts?: boolean }): Promis
   const mdxSlugs = new Set(mdxKeep.map((post) => post.slug))
   const newsKeep = fromNews.filter((post) => !storedSlugs.has(post.slug) && !mdxSlugs.has(post.slug))
   const visibleStored = includeDrafts ? stored : stored.filter((post) => post.published !== false)
-  const posts = sortPosts([...visibleStored, ...mdxKeep, ...newsKeep])
+  let posts = sortPosts([...visibleStored, ...mdxKeep, ...newsKeep])
+  try {
+    const { getCatalog } = await import('@/lib/site-data')
+    const catalog = await getCatalog().catch(() => null)
+    posts = applyCatalogImages(posts, catalog?.products || [])
+  } catch {}
   if (!includeDrafts && process.env.NODE_ENV === 'production') cache = posts
   return posts
 }
@@ -355,4 +362,31 @@ export async function getRelatedPosts(post: BlogPost, limit = 3) {
 
 export function blogCategoryFromSlug(slug: string) {
   return BLOG_CATEGORIES.find((category) => blogCategorySlug(category) === slug) || null
+}
+
+export function isUsableBlogImage(url?: string) {
+  if (!url) return false
+  const value = url.trim().toLowerCase()
+  if (!value) return false
+  return !value.includes('/logo.png') && !value.includes('/logo.') && !value.endsWith('product-placeholder.svg')
+}
+
+function productSlugFromPost(post: Pick<BlogPost, 'relatedProducts' | 'primaryCTA'>) {
+  const fromCta = String(post.primaryCTA?.link || '').match(/\/product\/([^/?#]+)/)
+  return post.relatedProducts?.[0] || fromCta?.[1] || ''
+}
+
+export function applyCatalogImages(posts: BlogPost[], products: CatalogProduct[]) {
+  const bySlug = new Map(products.map((product) => [product.slug, product]))
+  return posts.map((post) => {
+    if (isUsableBlogImage(post.featuredImage)) return post
+    const product = bySlug.get(productSlugFromPost(post))
+    const photo = productPhotoUrl(product)
+    if (!photo) return { ...post, featuredImage: '' }
+    return {
+      ...post,
+      featuredImage: photo,
+      featuredImageAlt: post.featuredImageAlt || `${product?.name || post.title} - Accord Medical Supplies`,
+    }
+  })
 }
