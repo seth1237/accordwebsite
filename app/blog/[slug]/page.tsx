@@ -10,13 +10,13 @@ import { COMPANY } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
-export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }))
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((post) => ({ slug: post.slug }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const post = getPostBySlug(slug)
+  const post = await getPostBySlug(slug)
   if (!post) return { title: COMPANY.name, robots: { index: false, follow: true } }
   return pageMetadata({
     title: post.metaTitle,
@@ -31,9 +31,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const post = getPostBySlug(slug)
+  const post = await getPostBySlug(slug)
   if (!post) notFound()
-  const [catalog, showPrices] = await Promise.all([getCatalog().catch(() => null), getPriceVisibility().catch(() => false)])
+  const [catalog, showPrices, relatedPosts] = await Promise.all([
+    getCatalog().catch(() => null),
+    getPriceVisibility().catch(() => false),
+    getRelatedPosts(post),
+  ])
   const products = (catalog?.products || []).filter((product) => post.relatedProducts.includes(product.slug))
   if (products.length < post.relatedProducts.length) {
     const missing = post.relatedProducts.filter((id) => !products.some((product) => product.slug === id))
@@ -42,7 +46,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   return (
     <main className="min-h-screen">
       <SiteHeader />
-      <BlogLayout post={post} products={products} relatedPosts={getRelatedPosts(post)} showPrices={showPrices} />
+      <BlogLayout post={post} products={products} relatedPosts={relatedPosts} showPrices={showPrices} />
       <SiteFooter />
     </main>
   )

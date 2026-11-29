@@ -73,7 +73,27 @@ export type BlogPost = z.infer<typeof frontmatterSchema> & {
   restHtml: string
   readingTime: number
   headings: { id: string; text: string }[]
-  source: 'mdx' | 'news'
+  source: 'mdx' | 'news' | 'stored'
+  storedId?: string
+  published?: boolean
+}
+
+export { frontmatterSchema }
+
+export function slugifyBlogTitle(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+}
+
+export function defaultBlogFaq(topic = 'this equipment'): BlogFaq[] {
+  return defaultFaq(topic)
+}
+
+export function postFromFields(data: z.infer<typeof frontmatterSchema>, bodyMarkdown: string, source: BlogPost['source'] = 'stored'): BlogPost {
+  return finalizePost(data, bodyMarkdown, source)
 }
 
 const TAG_CATEGORY: Record<string, BlogCategory> = {
@@ -167,7 +187,7 @@ function readingMinutes(markdown: string, override?: number) {
   return Math.max(1, Math.round(wordCount(markdown) / 200))
 }
 
-function finalizePost(data: z.infer<typeof frontmatterSchema>, bodyMarkdown: string, source: 'mdx' | 'news'): BlogPost {
+function finalizePost(data: z.infer<typeof frontmatterSchema>, bodyMarkdown: string, source: BlogPost['source']): BlogPost {
   const { intro, rest } = splitIntro(bodyMarkdown, data.intro)
   const introHtml = markdownToHtml(intro)
   const restHtml = injectMidCta(markdownToHtml(rest), '<!--BLOG_MID_CTA-->')
@@ -280,32 +300,56 @@ function newsToBlog(): BlogPost[] {
 
 let cache: BlogPost[] | null = null
 
-export function getAllPosts(): BlogPost[] {
-  if (process.env.NODE_ENV === 'production' && cache) return cache
+export function invalidateBlogCache() {
+  cache = null
+}
+
+function sortPosts(posts: BlogPost[]) {
+  return [...posts].sort((a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.title.localeCompare(b.title))
+}
+
+export async function getAllPosts(options?: { includeDrafts?: boolean }): Promise<BlogPost[]> {
+  const includeDrafts = Boolean(options?.includeDrafts)
+  if (!includeDrafts && process.env.NODE_ENV === 'production' && cache) return cache
   const mdx = loadMdxPosts()
-  const mdxSlugs = new Set(mdx.map((post) => post.slug))
-  const fromNews = newsToBlog().filter((post) => !mdxSlugs.has(post.slug))
-  const posts = [...mdx, ...fromNews].sort((a, b) => b.publishedDate.localeCompare(a.publishedDate) || a.title.localeCompare(b.title))
-  if (process.env.NODE_ENV === 'production') cache = posts
+  const fromNews = newsToBlog()
+  let stored: BlogPost[] = []
+  try {
+    const { listStoredBlogPosts } = await import('@/lib/blog-store')
+    stored = await listStoredBlogPosts(true)
+  } catch (error) {
+    console.warn('[blog] stored posts unavailable', error instanceof Error ? error.message : error)
+  }
+  const storedSlugs = new Set(stored.map((post) => post.slug))
+  const mdxKeep = mdx.filter((post) => !storedSlugs.has(post.slug))
+  const mdxSlugs = new Set(mdxKeep.map((post) => post.slug))
+  const newsKeep = fromNews.filter((post) => !storedSlugs.has(post.slug) && !mdxSlugs.has(post.slug))
+  const visibleStored = includeDrafts ? stored : stored.filter((post) => post.published !== false)
+  const posts = sortPosts([...visibleStored, ...mdxKeep, ...newsKeep])
+  if (!includeDrafts && process.env.NODE_ENV === 'production') cache = posts
   return posts
 }
 
-export function getPostBySlug(slug: string) {
-  return getAllPosts().find((post) => post.slug === slug) || null
+export async function getPostBySlug(slug: string, options?: { includeDrafts?: boolean }) {
+  return (await getAllPosts(options)).find((post) => post.slug === slug) || null
 }
 
-export function getPostsByCategory(categoryOrSlug: string) {
+export async function getPostsByCategory(categoryOrSlug: string) {
   const key = decodeURIComponent(categoryOrSlug)
-  return getAllPosts().filter((post) => post.category === key || blogCategorySlug(post.category) === key)
+  return (await getAllPosts()).filter((post) => post.category === key || blogCategorySlug(post.category) === key)
 }
 
-export function getFeaturedPost() {
-  return getAllPosts().find((post) => post.isFeatured) || getAllPosts()[0] || null
+export async function getFeaturedPost() {
+  const posts = await getAllPosts()
+  return posts.find((post) => post.isFeatured) || posts[0] || null
 }
 
-export function getRelatedPosts(post: BlogPost, limit = 3) {
-  const requested = (post.relatedBlogs || []).map((slug) => getPostBySlug(slug)).filter(Boolean) as BlogPost[]
-  const extra = getAllPosts().filter((item) => item.slug !== post.slug && item.category === post.category && !requested.some((row) => row.slug === item.slug))
+export async function getRelatedPosts(post: BlogPost, limit = 3) {
+  const all = await getAllPosts()
+  const requested = (post.relatedBlogs || [])
+    .map((slug) => all.find((item) => item.slug === slug))
+    .filter(Boolean) as BlogPost[]
+  const extra = all.filter((item) => item.slug !== post.slug && item.category === post.category && !requested.some((row) => row.slug === item.slug))
   return [...requested, ...extra].slice(0, limit)
 }
 

@@ -3,7 +3,7 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { BarChart3, BookOpen, Briefcase, Calendar, CreditCard, FileText, Heart, ImagePlus, LayoutDashboard, Link2, LogOut, MapPin, Package, Radio, Search, Settings, Share2, ShoppingCart, Store, Tag, Wrench } from 'lucide-react'
+import { BarChart3, BookOpen, Briefcase, Calendar, CreditCard, FileText, Heart, ImagePlus, LayoutDashboard, Link2, LogOut, MapPin, Newspaper, Package, Radio, Search, Settings, Share2, ShoppingCart, Store, Tag, Wrench } from 'lucide-react'
 
 const nav = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -16,6 +16,7 @@ const nav = [
   { href: '/admin/installations', label: 'Installations', icon: Wrench },
   { href: '/admin/offers', label: 'Offers', icon: Tag },
   { href: '/admin/events', label: 'Events', icon: Calendar },
+  { href: '/admin/blog', label: 'Blog', icon: Newspaper },
   { href: '/admin/manufacturers', label: 'Manufacturers', icon: Store },
   { href: '/admin/jobs', label: 'Jobs', icon: Briefcase },
   { href: '/admin/performance', label: 'Performance', icon: BarChart3 },

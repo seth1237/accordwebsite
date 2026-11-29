@@ -16,9 +16,8 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
 })
 
-export default function BlogIndexPage() {
-  const posts = getAllPosts()
-  const featured = getFeaturedPost()
+export default async function BlogIndexPage() {
+  const [posts, featured] = await Promise.all([getAllPosts(), getFeaturedPost()])
   const rest = posts.filter((post) => post.slug !== featured?.slug)
 
   return (

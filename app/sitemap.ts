@@ -85,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.45,
       })
     }
-    for (const post of getAllPosts()) {
+    for (const post of await getAllPosts()) {
       pages.push({
         url: `${base}${blogHref(post.slug)}`,
         lastModified: new Date(post.updatedDate),

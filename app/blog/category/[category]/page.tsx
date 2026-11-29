@@ -36,7 +36,7 @@ export default async function BlogCategoryPage({ params }: { params: Promise<{ c
   const { category } = await params
   const name = blogCategoryFromSlug(category)
   if (!name) notFound()
-  const posts = getPostsByCategory(category)
+  const posts = await getPostsByCategory(category)
 
   return (
     <main className="min-h-screen">
