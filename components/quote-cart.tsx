@@ -19,6 +19,7 @@ export type QuoteCartItem = {
 
 type QuoteCartContextValue = {
   items: QuoteCartItem[]
+  ready: boolean
   count: number
   has: (id: string) => boolean
   add: (product: Pick<CatalogProduct, 'id' | 'name' | 'slug' | 'categoryId' | 'categoryName' | 'price' | 'onOffer' | 'offerId'>, quantity?: number) => void
@@ -113,13 +114,14 @@ export function QuoteCartProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<QuoteCartContextValue>(() => ({
     items,
+    ready,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
     has: (id: string) => items.some((item) => item.id === id),
     add,
     remove,
     setQuantity,
     clear,
-  }), [items, add, remove, setQuantity, clear])
+  }), [items, ready, add, remove, setQuantity, clear])
 
   return <QuoteCartContext.Provider value={value}>{children}</QuoteCartContext.Provider>
 }

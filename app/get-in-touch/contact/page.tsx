@@ -16,7 +16,12 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
 })
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ product?: string; source?: string }>
+}) {
+  const { product = '', source = '' } = await searchParams
   return (
     <main className="min-h-screen">
       <SiteHeader />
@@ -76,7 +81,7 @@ export default function ContactPage() {
               </div>
             </article>
           </div>
-          <ContactForm />
+          <ContactForm product={product} source={source} />
         </div>
       </section>
       <SiteFooter />

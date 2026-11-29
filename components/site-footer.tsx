@@ -34,7 +34,7 @@ export async function SiteFooter() {
             <Link href={ROUTES.contact}>Contact</Link>
             <Link href={ROUTES.projects}>Projects</Link>
             <Link href={ROUTES.events}>Events</Link>
-            <Link href={ROUTES.news}>Insights</Link>
+            <Link href={ROUTES.blog}>Blog</Link>
             <Link href={ROUTES.quote}>Request Quote</Link>
             <Link href={ROUTES.privacy}>Privacy</Link>
             <Link href={ROUTES.terms}>Terms</Link>
@@ -48,7 +48,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="shell footer-bottom">
-        <span>© {new Date().getFullYear()} {COMPANY.name}</span>
+        <span>© {new Date().getFullYear()} {COMPANY.name} — hospital equipment in Kenya, not Accord Healthcare.</span>
         <a className="builder-credit" href={COMPANY.builderUrl} target="_blank" rel="noopener noreferrer">
           <span className="builder-logo-wrap">
             <img src="/codewithseth-logo.jpg" alt={COMPANY.builderName} />

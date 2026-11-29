@@ -20,7 +20,7 @@ const links = [
   { href: ROUTES.contact, label: 'Contact', match: [ROUTES.contact] },
   { href: ROUTES.offers, label: 'Offers', match: [ROUTES.offers] },
   { href: ROUTES.events, label: 'Events', match: [ROUTES.events] },
-  { href: ROUTES.news, label: 'Insights', match: ['/news', '/post/'] },
+  { href: ROUTES.blog, label: 'Blog', match: ['/blog', '/news', '/post/'] },
   { href: ROUTES.manufacturers, label: 'Manufacturers', match: ['/manufacturers', '/manufacturer/'] },
 ]
 

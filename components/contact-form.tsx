@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { COMPANY } from '@/lib/utils'
 
-export function ContactForm() {
+export function ContactForm({ product = '', source = '' }: { product?: string; source?: string }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [message, setMessage] = useState('')
 
@@ -22,7 +22,11 @@ export function ContactForm() {
           email: data.get('email'),
           phone: data.get('phone'),
           location: data.get('location'),
-          message: data.get('message'),
+          message: [
+            product ? `Product: ${product}` : '',
+            source ? `Source: ${source}` : '',
+            String(data.get('message') || ''),
+          ].filter(Boolean).join('\n'),
         }),
       })
       const payload = await response.json()
@@ -46,7 +50,9 @@ export function ContactForm() {
       <label>Facility / location<input name="location" placeholder="Hospital or town" /></label>
       <label>Phone<input name="phone" required placeholder="+254 7.." /></label>
       <label>Email<input name="email" type="email" required placeholder="you@hospital.co.ke" /></label>
-      <label>Message<textarea name="message" required rows={5} placeholder={`How can ${COMPANY.shortName} help?`} /></label>
+      {product ? <input type="hidden" name="product" value={product} /> : null}
+      {source ? <input type="hidden" name="source" value={source} /> : null}
+      <label>Message<textarea name="message" required rows={5} placeholder={`How can ${COMPANY.shortName} help?`} defaultValue={product ? `I would like a quote for ${product}.` : ''} /></label>
       <button className="button button-primary" disabled={status === 'sending'}>
         {status === 'sending' ? 'Sending…' : 'Send message'}
       </button>

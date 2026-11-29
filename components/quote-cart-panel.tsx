@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { Minus, Plus, Trash2 } from 'lucide-react'
 import { canCheckout, formatKes, productHref, type CatalogProduct } from '@/lib/catalog'
@@ -17,8 +18,34 @@ function WhatsAppIcon() {
   )
 }
 
-export function QuoteCartPanel({ products = [] }: { products?: CatalogProduct[] }) {
-  const { items, setQuantity, remove } = useQuoteCart()
+export function QuoteCartPanel({
+  products = [],
+  seedSlug = '',
+  source = '',
+}: {
+  products?: CatalogProduct[]
+  seedSlug?: string
+  source?: string
+}) {
+  const { items, ready, has, add, setQuantity, remove } = useQuoteCart()
+
+  useEffect(() => {
+    if (!ready || !seedSlug) return
+    const product = products.find((item) => item.slug === seedSlug)
+    if (!product) return
+    const key = `blog-quote-seed:${seedSlug}:${source}`
+    try {
+      if (sessionStorage.getItem(key)) return
+      if (has(product.id)) {
+        sessionStorage.setItem(key, '1')
+        return
+      }
+      sessionStorage.setItem(key, '1')
+      add(product)
+    } catch {
+      if (!has(product.id)) add(product)
+    }
+  }, [ready, seedSlug, source, products, has, add])
   const byId = new Map(products.map((product) => [product.id, product]))
   const buyable = items.filter((item) => {
     const product = byId.get(item.id)

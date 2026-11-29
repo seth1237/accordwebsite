@@ -12,6 +12,7 @@ const LIVE_PREFIXES = [
   '/get-in-touch',
   '/news',
   '/post',
+  '/blog',
   '/jobs',
   '/vacancy',
   '/quote',
