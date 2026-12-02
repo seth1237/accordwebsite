@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { blogCategoryHref, blogHref, isUsableBlogImage, type BlogPost } from '@/lib/blog'
+import { blogCategoryHref, blogHref, isUsableBlogImage, type BlogPost } from '@/lib/blog-shared'
 
 export function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
   const photo = isUsableBlogImage(post.featuredImage)

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BLOG_CATEGORIES, blogHref, defaultBlogFaq, isUsableBlogImage, slugifyBlogTitle, type BlogPost } from '@/lib/blog'
+import { BLOG_CATEGORIES, blogHref, defaultBlogFaq, isUsableBlogImage, slugifyBlogTitle, type BlogPost } from '@/lib/blog-shared'
 import { COMPANY } from '@/lib/utils'
 
 type ProductOption = { slug: string; name: string }

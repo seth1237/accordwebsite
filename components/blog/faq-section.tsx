@@ -1,4 +1,4 @@
-import type { BlogFaq } from '@/lib/blog'
+import type { BlogFaq } from '@/lib/blog-shared'
 
 export function FAQSection({ items }: { items: BlogFaq[] }) {
   if (!items.length) return null

@@ -1,4 +1,4 @@
-import type { BlogPost } from '@/lib/blog'
+import type { BlogPost } from '@/lib/blog-shared'
 
 export function AuthorBox({ post }: { post: BlogPost }) {
   return (

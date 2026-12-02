@@ -1,3 +1,4 @@
+import 'server-only'
 import { ObjectId } from 'mongodb'
 import { COMPANY } from '@/lib/utils'
 import { ROUTES } from '@/lib/routes'
@@ -11,7 +12,7 @@ import {
   mysqlUniqueSlug,
   mysqlUpdateDoc,
 } from '@/lib/mysql'
-import type { BlogPost } from '@/lib/blog'
+import type { BlogPost } from '@/lib/blog-shared'
 
 export type StoredBlogDoc = {
   _id: string

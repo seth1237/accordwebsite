@@ -1,3 +1,4 @@
+import 'server-only'
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
@@ -7,21 +8,35 @@ import { newsPosts } from '@/lib/news'
 import { ROUTES } from '@/lib/routes'
 import { COMPANY } from '@/lib/utils'
 import { productPhotoUrl, type CatalogProduct } from '@/lib/catalog'
+import {
+  BLOG_CATEGORIES,
+  blogCategorySlug,
+  blogHref,
+  blogWhatsAppHref,
+  defaultBlogFaq,
+  isUsableBlogImage,
+  quoteFromBlogHref,
+  type BlogCategory,
+  type BlogPost,
+} from '@/lib/blog-shared'
 
-export const BLOG_CATEGORIES = [
-  'Hospital Equipment',
-  'Laboratory Equipment',
-  'Maternity & Delivery',
-  'ICU & Theatre',
-  'Dental Equipment',
-  'Imaging / Radiology',
-  'Renal & Dialysis',
-  'Homecare',
-  'Buying Guides & Prices in Kenya',
-  'Maintenance & Biomedical Services',
-] as const
-
-export type BlogCategory = (typeof BLOG_CATEGORIES)[number]
+export {
+  BLOG_CATEGORIES,
+  blogCategoryFromSlug,
+  blogCategoryHref,
+  blogCategorySlug,
+  blogHref,
+  blogWhatsAppHref,
+  contactFromBlogHref,
+  defaultBlogFaq,
+  isUsableBlogImage,
+  quoteFromBlogHref,
+  slugifyBlogTitle,
+  type BlogCategory,
+  type BlogCta,
+  type BlogFaq,
+  type BlogPost,
+} from '@/lib/blog-shared'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'blog')
 
@@ -64,34 +79,7 @@ const frontmatterSchema = z.object({
   intro: z.string().min(40).optional(),
 })
 
-export type BlogCta = z.infer<typeof ctaSchema>
-export type BlogFaq = z.infer<typeof faqSchema>
-
-export type BlogPost = z.infer<typeof frontmatterSchema> & {
-  bodyMarkdown: string
-  bodyHtml: string
-  introHtml: string
-  restHtml: string
-  readingTime: number
-  headings: { id: string; text: string }[]
-  source: 'mdx' | 'news' | 'stored'
-  storedId?: string
-  published?: boolean
-}
-
 export { frontmatterSchema }
-
-export function slugifyBlogTitle(title: string) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80)
-}
-
-export function defaultBlogFaq(topic = 'this equipment'): BlogFaq[] {
-  return defaultFaq(topic)
-}
 
 export function postFromFields(data: z.infer<typeof frontmatterSchema>, bodyMarkdown: string, source: BlogPost['source'] = 'stored'): BlogPost {
   return finalizePost(data, bodyMarkdown, source)
@@ -105,38 +93,6 @@ const TAG_CATEGORY: Record<string, BlogCategory> = {
   Theatre: 'ICU & Theatre',
   'Clinical insight': 'Laboratory Equipment',
   'Company news': 'Buying Guides & Prices in Kenya',
-}
-
-export function blogCategorySlug(category: string) {
-  return category
-    .toLowerCase()
-    .replace(/&/g, 'and')
-    .replace(/\//g, ' ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
-export function blogHref(slug: string) {
-  return `/blog/${slug}`
-}
-
-export function blogCategoryHref(category: string) {
-  return `/blog/category/${blogCategorySlug(category)}`
-}
-
-export function quoteFromBlogHref(productSlug: string, blogSlug: string) {
-  const params = new URLSearchParams({ product: productSlug, source: `blog-${blogSlug}` })
-  return `${ROUTES.quote}?${params.toString()}`
-}
-
-export function contactFromBlogHref(productSlug: string, blogSlug: string) {
-  const params = new URLSearchParams({ product: productSlug, source: `blog-${blogSlug}` })
-  return `${ROUTES.contact}?${params.toString()}`
-}
-
-export function blogWhatsAppHref(title: string, extra = '') {
-  const text = extra || `Hi Accord Medical Supplies, I read your blog “${title}” and would like a quote.`
-  return `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(text)}`
 }
 
 function headingId(text: string) {
@@ -228,27 +184,6 @@ function loadMdxPosts(): BlogPost[] {
   })
 }
 
-function defaultFaq(topic: string): BlogFaq[] {
-  return [
-    {
-      q: `Do you supply ${topic} in Kenya?`,
-      a: 'Yes. Accord Medical Supplies Ltd supplies hospital, laboratory and theatre equipment from the Nairobi warehouse, with sales support in Eldoret. Request a quote for the model you need.',
-    },
-    {
-      q: 'Do you deliver outside Nairobi?',
-      a: 'Yes. We deliver nationwide from the Nairobi warehouse and can arrange installation and after-sales support.',
-    },
-    {
-      q: 'Is installation included?',
-      a: 'Installation and after-sales support are quoted with the equipment. Tell us the facility location and power setup when you request a quote.',
-    },
-    {
-      q: 'Are you Accord Healthcare?',
-      a: 'No. We are Accord Medical Supplies Ltd, a Kenyan medical equipment supplier. We are not Accord Healthcare pharmaceuticals.',
-    },
-  ]
-}
-
 function newsToBlog(): BlogPost[] {
   return newsPosts.flatMap((post) => {
     const category = TAG_CATEGORY[post.tag] || 'Buying Guides & Prices in Kenya'
@@ -289,7 +224,7 @@ function newsToBlog(): BlogPost[] {
       },
       relatedProducts: relatedProducts.length ? relatedProducts : ['3-part-hematology-analyzer-z3'],
       relatedBlogs: [],
-      faq: defaultFaq(post.tag.toLowerCase()),
+      faq: defaultBlogFaq(post.tag.toLowerCase()),
     })
     if (!parsed.success) {
       console.warn(`[blog] skipped news slug ${post.slug}: ${parsed.error.issues.map((issue) => issue.path.join('.') + ' ' + issue.message).join('; ')}`)
@@ -358,17 +293,6 @@ export async function getRelatedPosts(post: BlogPost, limit = 3) {
     .filter(Boolean) as BlogPost[]
   const extra = all.filter((item) => item.slug !== post.slug && item.category === post.category && !requested.some((row) => row.slug === item.slug))
   return [...requested, ...extra].slice(0, limit)
-}
-
-export function blogCategoryFromSlug(slug: string) {
-  return BLOG_CATEGORIES.find((category) => blogCategorySlug(category) === slug) || null
-}
-
-export function isUsableBlogImage(url?: string) {
-  if (!url) return false
-  const value = url.trim().toLowerCase()
-  if (!value) return false
-  return !value.includes('/logo.png') && !value.includes('/logo.') && !value.endsWith('product-placeholder.svg')
 }
 
 function productSlugFromPost(post: Pick<BlogPost, 'relatedProducts' | 'primaryCTA'>) {

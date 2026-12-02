@@ -1,4 +1,4 @@
-import { blogWhatsAppHref } from '@/lib/blog'
+import { blogWhatsAppHref } from '@/lib/blog-shared'
 
 export function WhatsAppCTA({
   label,
