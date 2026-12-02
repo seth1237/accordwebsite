@@ -400,15 +400,20 @@ export function isProductObjectId(value: string) {
   return /^[a-f0-9]{24}$/i.test(value)
 }
 
-export function productImageSrc(product: Pick<CatalogProduct, 'image' | 'images' | 'imageAssets'>) {
+function withMediaWidth(src: string, width?: number) {
+  if (!width || width < 160 || !src.startsWith('/api/media/file/')) return src
+  return `${src}${src.includes('?') ? '&' : '?'}w=${Math.min(1600, Math.round(width))}`
+}
+
+export function productImageSrc(product: Pick<CatalogProduct, 'image' | 'images' | 'imageAssets'>, width?: number) {
   const installationUrls = new Set(
     (product.imageAssets || []).filter((asset) => asset.installation).map((asset) => asset.secureUrl),
   )
-  if (product.image && !installationUrls.has(product.image)) return product.image
+  if (product.image && !installationUrls.has(product.image)) return withMediaWidth(product.image, width)
   const extraPhoto = product.imageAssets?.find((asset) => !asset.installation)?.secureUrl
-  if (extraPhoto) return extraPhoto
+  if (extraPhoto) return withMediaWidth(extraPhoto, width)
   const shopPhoto = product.images.find((url) => url && !installationUrls.has(url))
-  return shopPhoto || PLACEHOLDER_IMAGE
+  return withMediaWidth(shopPhoto || PLACEHOLDER_IMAGE, width)
 }
 
 export function productPhotoUrl(product: Pick<CatalogProduct, 'image' | 'images' | 'imageAssets'> | null | undefined) {

@@ -39,10 +39,14 @@ export function ProductCard({
       <Link href={productHref(product)} className="product-card-link">
         <div className="product-image">
           <img
-            src={productImageSrc(product)}
+            src={productImageSrc(product, 480)}
             alt={productImageAlt(product)}
+            width={480}
+            height={360}
+            loading="lazy"
+            decoding="async"
             onError={(event) => {
-              if (!event.currentTarget.src.endsWith(PLACEHOLDER_IMAGE)) {
+              if (!event.currentTarget.src.includes(PLACEHOLDER_IMAGE)) {
                 event.currentTarget.src = PLACEHOLDER_IMAGE
               }
             }}

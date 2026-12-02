@@ -315,6 +315,20 @@ app.post('/api/jobs/apply', async (c) => {
       notes: formText(form, 'notes'),
       cv,
     })
+    try {
+      const { notifyJobApplication } = await import('../../lib/mail')
+      await notifyJobApplication({
+        fullName: formText(form, 'fullName'),
+        email: formText(form, 'email'),
+        phone: formText(form, 'phone'),
+        department: formText(form, 'department'),
+        workingTerms: formText(form, 'workingTerms'),
+        notes: formText(form, 'notes'),
+        cv: cv ? { filename: cv.filename, content: cv.buffer, contentType: cv.mime } : null,
+      })
+    } catch (error) {
+      console.error('[mail] job application email failed', error instanceof Error ? error.message : error)
+    }
     return c.json({ success: true, data: { id: data?._id } })
   } catch (error) {
     if (isMysqlConnectError(error)) return c.json({ success: false, message: 'Could not send your application right now. Please try again shortly.' }, 503)
@@ -400,11 +414,20 @@ app.get('/api/media/file/:id', async (c) => {
   try {
     const file = await mysqlGetFile(c.req.param('id'))
     if (!file) return c.json({ success: false, message: 'File not found' }, 404)
-    return new Response(new Uint8Array(file.data), {
+    let body = file.data
+    let mime = file.mime || 'application/octet-stream'
+    const width = Number(c.req.query('w') || 0)
+    if (width >= 160 && width <= 1600 && String(mime).startsWith('image/') && mime !== 'image/svg+xml') {
+      const { imageToWebp } = await import('../../lib/image-convert')
+      body = await imageToWebp(Buffer.from(file.data), width)
+      mime = 'image/webp'
+    }
+    return new Response(new Uint8Array(body), {
       headers: {
-        'Content-Type': file.mime || 'application/octet-stream',
-        'Content-Length': String(file.data.length),
-        'Cache-Control': 'public, max-age=86400',
+        'Content-Type': mime,
+        'Content-Length': String(body.length),
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        Vary: 'Accept',
       },
     })
   } catch (error) {
@@ -812,7 +835,11 @@ app.post('/api/manufacturers/apply', async (c) => {
   const contactName = formText(form, 'contactName')
   if (!companyName || !email || !contactName) return c.json({ success: false, message: 'Company name, contact name, and email are required' }, 400)
   try {
-    const brochure = await uploadFormDocument(form.get('brochure'), 'accord/manufacturers', slugifyName(companyName) || 'maker')
+    const brochureFile = form.get('brochure')
+    const brochureBuffer = brochureFile instanceof File && brochureFile.size > 0
+      ? Buffer.from(await brochureFile.arrayBuffer())
+      : null
+    const brochure = await uploadFormDocument(brochureFile, 'accord/manufacturers', slugifyName(companyName) || 'maker')
     const item = await createManufacturer({
       companyName,
       contactName,
@@ -823,6 +850,28 @@ app.post('/api/manufacturers/apply', async (c) => {
       notes: formText(form, 'notes'),
       brochure,
     })
+    try {
+      const { notifyManufacturerInterest } = await import('../../lib/mail')
+      const attachment = brochureBuffer && brochureFile instanceof File
+        ? {
+            filename: (brochureFile.name || 'brochure.pdf').replace(/[/\\]/g, '').slice(0, 180),
+            content: brochureBuffer,
+            contentType: brochureFile.type || 'application/pdf',
+          }
+        : null
+      await notifyManufacturerInterest({
+        companyName,
+        contactName,
+        email,
+        phone: formText(form, 'phone'),
+        website: formText(form, 'website'),
+        productsOfInterest: formText(form, 'productsOfInterest'),
+        notes: formText(form, 'notes'),
+        brochure: attachment,
+      })
+    } catch (error) {
+      console.error('[mail] manufacturer email failed', error instanceof Error ? error.message : error)
+    }
     return c.json({ success: true, data: { token: item.token, status: item.status } })
   } catch (error) {
     return c.json({ success: false, message: error instanceof Error ? error.message : 'Could not submit application' }, 500)

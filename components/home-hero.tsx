@@ -19,7 +19,7 @@ const WA_TEXT =
   'Hello Accord Medical Supplies, I would like a quote for hospital, laboratory or theatre equipment.'
 
 export function HomeHero({ product }: { product?: CatalogProduct }) {
-  const image = product ? productImageSrc(product) : PLACEHOLDER_IMAGE
+  const image = product ? productImageSrc(product, 900) : PLACEHOLDER_IMAGE
   const waHref = `https://wa.me/${COMPANY.whatsapp}?text=${encodeURIComponent(WA_TEXT)}`
 
   return (
@@ -45,7 +45,7 @@ export function HomeHero({ product }: { product?: CatalogProduct }) {
       </div>
       {product ? (
         <Link href={productHref(product)} className="home-hero-visual" aria-label={product.name}>
-          <img src={image} alt={product.name} />
+          <img src={image} alt={product.name} width={900} height={720} fetchPriority="high" decoding="async" />
         </Link>
       ) : (
         <div className="home-hero-visual" aria-hidden="true">
