@@ -421,7 +421,7 @@ export function productPhotoUrl(product: Pick<CatalogProduct, 'image' | 'images'
   const src = productImageSrc(product)
   if (!src || src === PLACEHOLDER_IMAGE) return ''
   const lower = src.toLowerCase()
-  if (lower.includes('/logo.png') || lower.includes('/logo.') || lower.endsWith('product-placeholder.svg')) return ''
+  if (lower.includes('/logo.png') || lower.includes('/logo.') || lower.includes('logo-christmas') || lower.endsWith('product-placeholder.svg')) return ''
   return src
 }
 

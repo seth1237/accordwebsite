@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { siteLogoSrc } from '@/lib/site-logo'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -24,5 +25,7 @@ export const COMPANY = {
   location: 'Aico Plaza, second floor, room number 8, Eldoret',
   warehouse: 'Unicorn Sales & Services Godowns, Warehouse No. 16, Baba Dogo Road, Nairobi, Kenya',
   hours: 'Monday–Friday 8:00–17:00 · Saturday 9:00–12:00',
-  logo: '/logo.png',
+  get logo() {
+    return siteLogoSrc()
+  },
 }

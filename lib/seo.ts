@@ -146,8 +146,8 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     heading: 'Theatre, ICU and critical care',
     extra: {
       title: 'Operating theatre setup',
-      copy: 'If you are specifying a new theatre, start with the equipment list on the operating theatre setup insight, then browse the products below.',
-      links: [{ label: 'How to set up an operating theatre', href: '/post/the-theatre-setup' }],
+      copy: 'If you are specifying a new theatre, start with the equipment list on the operating theatre setup guide, then browse tables, lights, anaesthesia and monitors below.',
+      links: [{ label: 'Operating theatre setup and installation', href: '/blog/the-theatre-setup' }],
     },
   },
   'medical-training-materials': {
@@ -155,8 +155,16 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     description:
       'Manikins for medical training, including adult CPR manikins and nursing models, for medical schools and hospital programmes in Kenya. Request a quote.',
     h1: 'Medical training manikins',
-    lede: 'Adult manikins, CPR training models and nursing manikins for medical schools and hospital education teams in Kenya.',
+    lede: 'Adult manikins, CPR training models, AED trainers and nursing manikins for medical schools and hospital education teams in Kenya.',
     heading: 'Manikins and training models',
+    extra: {
+      title: 'AED trainer',
+      copy: 'CPR courses that need an AED training device are quoted with the basic life support manikin that includes an AED trainer, not the clinical defibrillator.',
+      links: [
+        { label: 'CPR manikin with AED trainer', href: '/product/basic-life-support-training-manikin-cpr-aed' },
+        { label: 'Clinical AED', href: '/product/aed' },
+      ],
+    },
   },
   'rapid-test-kits': {
     title: 'Rapid Test Kits in Kenya',
@@ -182,11 +190,11 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
     lede: 'Radiology supplies and imaging equipment for Kenyan hospitals: diagnostic ultrasound (including abdominal, obstetric and renal Doppler studies), C-arm X-ray and digital radiography.',
     heading: 'Ultrasound and X-ray',
     extra: {
-      title: 'Diagnostic ultrasound',
-      copy: 'There is no standalone renal Doppler unit in this catalogue. Renal and vascular Doppler work is quoted on a diagnostic ultrasound machine with the matching probes. Start with the models below.',
+      title: 'Color Doppler ultrasound',
+      copy: 'Renal, carotid and arterial Doppler scans are quoted on a diagnostic color Doppler ultrasound with the matching probes, not a separate “renal Doppler” SKU. The QBit 7 is the cart system listed for vascular colour flow.',
       links: [
+        { label: 'Color Doppler ultrasound (QBit 7)', href: '/product/ultrasound-machine-qbit-7' },
         { label: 'Danus 10 ultrasound machine', href: '/product/ultrasound-machine-danus-10' },
-        { label: 'QBit 7 ultrasound machine', href: '/product/ultrasound-machine-qbit-7' },
         { label: 'QBit 5 ultrasound, 3 probes', href: '/product/ultrasound-machine-3-probes-qbit-5' },
       ],
     },
@@ -202,10 +210,51 @@ export const CATEGORY_SEO: Record<string, CategorySeo> = {
   cssd: {
     title: 'CSSD Equipment in Kenya',
     description:
-      'CSSD equipment and sterilization systems for hospital central sterile supply departments in Kenya. Request a quote from Accord Medical Supplies.',
+      'CSSD equipment, steam autoclaves and instrument-cleaning supplies for hospital sterile departments in Kenya. Request a quote from Accord Medical Supplies.',
     h1: 'CSSD equipment',
-    lede: 'CSSD equipment for hospital sterile-supply teams in Kenya, including autoclaves and related sterilization systems.',
+    lede: 'CSSD equipment for hospital sterile-supply teams in Kenya, including autoclaves, steam sterilizers and related consumables.',
     heading: 'Sterile supply',
+    extra: {
+      title: 'Autoclaves and instrument cleaning',
+      copy: 'Clinics searching for a 40 litre autoclave are quoted on the 18–150 litre steam sterilizer range (35L and 50L sit around that size). Enzymatic detergent for surgical instrument pre-cleaning is quoted with CSSD consumables.',
+      links: [
+        { label: '18–150 litre autoclaves', href: '/product/autoclaves-18l-24l-35l-50l-75l-100l-150l' },
+        { label: '200L CSSD autoclave', href: '/product/200l-cssd-autoclave' },
+      ],
+    },
+  },
+  'immunoassay-reagents': {
+    title: 'Immunoassay Reagents Kenya | Accord Medical Supplies',
+    description:
+      'Immunoassay reagents for chemiluminescence analysers in Kenya, including C-peptide and related assays. Request a quote with controls and support.',
+    h1: 'Immunoassay reagents',
+    lede: 'Reagents for chemiluminescence immunoassay analysers used in Kenyan hospital laboratories, including C-peptide and related assays. Request a quote for packs, controls and analyser match.',
+    heading: 'Assay reagents',
+    extra: {
+      title: 'C-peptide and CLIA reagents',
+      copy: 'C-peptide immunoassay reagent is quoted against the chemiluminescence analyser already on the bench. Send the analyser model with the request.',
+      links: [
+        { label: 'Lamuno Pro immunoassay analyser', href: '/product/lamuno-pro-immunoassay-analyzer' },
+        { label: 'Fully automated CLIA analyser', href: '/product/fully-automated-chemiluminescence-immunoassay-analyzer-exi1800' },
+      ],
+    },
+  },
+  'electrolyte-analyzer-reagents': {
+    title: 'Electrolyte Reagents Kenya | Accord Medical Supplies',
+    description:
+      'Electrolyte reagent packs for Cornley and related ISE analysers in Kenya. Request a quote for Na, K and Cl packs and service support.',
+    h1: 'Electrolyte analyser reagents',
+    lede: 'Reagent packs for electrolyte analysers used in Kenyan laboratories, including Cornley ISE packs for Na, K and Cl.',
+    heading: 'Reagent packs',
+    extra: {
+      title: 'Cornley electrolyte reagents',
+      copy: 'Match the pack to the analyser. The AFT-800 Cornley electrolyte analyser is listed with Cornley and generic electrolyte packs.',
+      links: [
+        { label: 'Cornley electrolyte analyser', href: '/product/electrolyte-analyzer-aft-800' },
+        { label: 'Cornley reagent pack', href: '/product/cornley-reagent-pack' },
+        { label: 'Electrolyte pack', href: '/product/electrolyte-pack' },
+      ],
+    },
   },
   dental: {
     title: 'Dental Equipment | Chairs & X-ray',
@@ -250,6 +299,7 @@ export type ProductSnippetSeo = {
   description: string
   h1: string
   lede: string
+  keywords?: string
   related?: CategorySeoLink[]
 }
 
@@ -347,10 +397,104 @@ export const PRODUCT_SNIPPET_SEO: Record<string, ProductSnippetSeo> = {
     h1: 'Portable DR X-ray machine',
     lede: 'A portable digital radiography X-ray machine for hospitals and clinics in Kenya. Request a quote for specification and installation.',
   },
+  'ultrasound-machine-qbit-7': {
+    title: 'Color Doppler Ultrasound Machine Kenya | Accord Medical',
+    description:
+      'Color Doppler ultrasound machine in Kenya for renal, carotid and arterial scans. Nairobi stock, installation and support. Request a quote.',
+    h1: 'Color Doppler ultrasound machine',
+    lede:
+      'The QBit 7 is a cart-based color Doppler ultrasound diagnostic system for Kenyan hospitals and clinics. Colour flow (CFM) is listed for vascular work, including renal, carotid and arterial studies, with probes and installation quoted from the Nairobi warehouse.',
+    keywords:
+      'color doppler ultrasound diagnostic instrument in kenya, renal doppler ultrasound, carotid doppler ultrasound, arterial doppler ultrasound, color doppler ultrasound kenya',
+    related: [
+      { label: 'Imaging and diagnostic ultrasound', href: '/category/imaging' },
+      { label: 'Danus 10 ultrasound', href: '/product/ultrasound-machine-danus-10' },
+      { label: 'QBit 5, 3 probes', href: '/product/ultrasound-machine-3-probes-qbit-5' },
+    ],
+  },
+  'electrolyte-analyzer-aft-800': {
+    title: 'Cornley Electrolyte Analyzer Kenya | Accord Medical',
+    description:
+      'Cornley electrolyte analyzer for Na, K and Cl testing in Kenya. Compact ISE unit with reagent packs and service support.',
+    h1: 'Cornley electrolyte analyzer',
+    lede:
+      'The AFT-800 is the Cornley electrolyte analyzer listed for Kenyan laboratories: ISE testing for sodium, potassium and chloride, with matching reagent packs and after-sales support.',
+    keywords: 'cornley electrolyte analyzer, electrolyte analyzer kenya, electrolyte reagent',
+    related: [
+      { label: 'Cornley reagent pack', href: '/product/cornley-reagent-pack' },
+      { label: 'Electrolyte pack', href: '/product/electrolyte-pack' },
+      { label: 'Electrolyte analyser reagents', href: '/category/electrolyte-analyzer-reagents' },
+    ],
+  },
+  'cornley-reagent-pack': {
+    title: 'Cornley Electrolyte Reagent Pack Kenya | Accord Medical',
+    description:
+      'Cornley electrolyte reagent packs for ISE analysers in Kenya. Request a quote for Na, K and Cl packs and analyser match.',
+    h1: 'Cornley electrolyte reagent pack',
+    lede:
+      'Cornley reagent packs for electrolyte analysers used in Kenyan labs. Quote the analyser model so sales can match Na, K and Cl packs.',
+    keywords: 'electrolyte reagent, cornley electrolyte analyzer, electrolyte analyzer kenya',
+    related: [
+      { label: 'Cornley electrolyte analyser', href: '/product/electrolyte-analyzer-aft-800' },
+      { label: 'Electrolyte pack', href: '/product/electrolyte-pack' },
+    ],
+  },
+  'electrolyte-pack': {
+    title: 'Electrolyte Reagent Pack Kenya | Accord Medical',
+    description:
+      'Electrolyte reagent packs for ISE analysers in Kenya. Request a quote for sodium, potassium and chloride testing supplies.',
+    h1: 'Electrolyte reagent pack',
+    lede: 'Electrolyte reagent packs for laboratory ISE analysers in Kenya. Request a quote with the analyser model.',
+    keywords: 'electrolyte reagent, electrolyte analyzer kenya',
+    related: [{ label: 'Cornley electrolyte analyser', href: '/product/electrolyte-analyzer-aft-800' }],
+  },
+  'autoclaves-18l-24l-35l-50l-75l-100l-150l': {
+    title: '40 Litre Autoclave in Kenya | Accord Medical',
+    description:
+      '40 litre steam autoclave sterilizer for clinics and dental practices. Delivery, installation and support across Kenya.',
+    h1: '40 litre autoclave',
+    lede:
+      'This steam autoclave range covers 18–150 litre chambers for clinics, dental practices and CSSD. Facilities searching for a 40 litre autoclave are usually quoted on the 35L or 50L size, with installation and support across Kenya.',
+    keywords: 'autoclave 40 litre, 40l autoclave kenya, steam sterilizer kenya, cssd equipment',
+    related: [
+      { label: 'CSSD equipment', href: '/category/cssd' },
+      { label: '200L CSSD autoclave', href: '/product/200l-cssd-autoclave' },
+    ],
+  },
+  'cpap-machine': {
+    title: 'CPAP Parts & Accessories Kenya | Accord Medical',
+    description:
+      'CPAP masks, tubing, humidifiers and filters in Kenya. Nationwide delivery from our Nairobi warehouse.',
+    h1: 'CPAP machine, masks and accessories',
+    lede:
+      'CPAP machines for Kenyan facilities are quoted with masks, tubing, humidifiers and filters. Nationwide delivery from the Nairobi warehouse. Request a quote for the machine and replacement parts together.',
+    keywords: 'cpap parts near me, cpap accessories kenya, cpap mask kenya',
+    related: [
+      { label: 'Vayu CPAP machine', href: '/product/vayu-cpap-machine' },
+      { label: 'Homecare equipment', href: '/category/homecare' },
+    ],
+  },
+  'basic-life-support-training-manikin-cpr-aed': {
+    title: 'AED Trainer for CPR Training Kenya | Accord Medical',
+    description:
+      'AED trainer with voice prompts for CPR and first aid courses. Pairs with training manikins. Available in Kenya.',
+    h1: 'AED trainer for CPR training',
+    lede:
+      'This basic life support manikin is supplied with an AED trainer for CPR and first aid courses in Kenya. Voice-prompt AED training is quoted with the manikin, separate from a clinical defibrillator.',
+    keywords: 'aed trainer, aed training device kenya, cpr training equipment',
+    related: [
+      { label: 'Medical training manikins', href: '/category/medical-training-materials' },
+      { label: 'Clinical AED', href: '/product/aed' },
+    ],
+  },
 }
 
 export function productSnippetSeo(product: Pick<CatalogProduct, 'slug'>) {
   return PRODUCT_SNIPPET_SEO[product.slug]
+}
+
+export function productSeoKeywords(product: CatalogProduct) {
+  return product.seo?.seoKeywords || product.seo?.focusKeyword || productSnippetSeo(product)?.keywords || ''
 }
 
 export function productSeoTitle(product: CatalogProduct) {

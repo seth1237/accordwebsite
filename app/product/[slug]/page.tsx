@@ -17,6 +17,7 @@ import {
   productBreadcrumbItems,
   productMetaDescription,
   productPageJsonLd,
+  productSeoKeywords,
   productSeoTitle,
   productSnippetSeo,
 } from '@/lib/seo'
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     path: productHref(product),
     image,
-    keywords: seoKeywordsList(product.seo?.seoKeywords || product.seo?.focusKeyword || ''),
+    keywords: seoKeywordsList(productSeoKeywords(product)),
     absoluteTitle: seoTitle.absolute,
   })
 }

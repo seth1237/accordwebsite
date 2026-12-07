@@ -180,6 +180,7 @@ a, button, .button, .wa-button, .chip, .product-card, .category-link, .admin-nav
 }
 .logo { display: flex; align-items: center; flex-shrink: 0; grid-area: logo; min-width: 0; justify-self: start; }
 .logo-img { height: 36px; width: auto; max-width: min(110px, 50vw); object-fit: contain; object-position: left center; }
+.logo-img-seasonal { height: 42px; max-width: min(148px, 58vw); }
 .main-nav { display: none; }
 .nav-label { display: inline-flex; align-items: center; gap: 6px; }
 .nav-count {
@@ -286,6 +287,7 @@ a, button, .button, .wa-button, .chip, .product-card, .category-link, .admin-nav
   .site-header.is-scrolled .header-row { height: var(--hdr-row-scrolled); }
   .header-row > :first-child { flex: none; } /* logo is never squeezed or scaled */
   .logo-img { height: 72px; width: 216px; max-width: 216px; }
+  .logo-img-seasonal { height: 72px; width: 216px; max-width: 216px; }
 
   .main-nav {
     display: flex;

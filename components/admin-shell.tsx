@@ -4,6 +4,7 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { BarChart3, BookOpen, Briefcase, Calendar, CreditCard, FileText, Heart, ImagePlus, LayoutDashboard, Link2, LogOut, MapPin, Newspaper, Package, Radio, Search, Settings, Share2, ShoppingCart, Store, Tag, Wrench } from 'lucide-react'
+import { siteLogoSrc } from '@/lib/site-logo'
 
 const nav = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -42,7 +43,7 @@ export function AdminShell({ email, children }: { email: string; children: React
   return (
     <main className="admin-shell">
       <aside className="admin-sidebar">
-        <a href="/" className="admin-logo"><img src="/logo.png" alt="Accord" /></a>
+        <a href="/" className="admin-logo"><img src={siteLogoSrc()} alt="Accord" /></a>
         <div className="admin-label">Workspace</div>
         {nav.map((item, index) => {
           const active = item.href === '/admin'

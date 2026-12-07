@@ -116,13 +116,13 @@ export const newsPosts: NewsPost[] = [
     tag: 'Theatre',
     date: '02 Jun 2024',
     isoDate: '2024-06-02',
-    title: 'How to set up an operating theatre in Kenya',
+    title: 'Operating Theatre Setup & Installation in Kenya',
     summary:
-      'A practical operating theatre setup list for hospitals in Kenya: table, lights, suction, diathermy, anaesthesia and monitoring. Equipment to specify when you request a quote — not clinical advice.',
+      'Full operating theatre equipment setup in Kenya: tables, lights, anaesthesia, suction and monitors with installation and training.',
     body: [
       'Hospitals searching for how to set up an operation theatre, or for operating theatre setup, are usually writing a procurement list rather than a surgical protocol. This page names the equipment Kenyan facilities typically quote together. It is not medical, architectural or infection-control advice.',
       'A typical theatre quote starts with the table, lights, suction and electrosurgery, then adds anaesthesia and patient monitoring. ICU rooms lean toward beds, monitors, suction and a ventilator rather than a full operating table.',
-      'Once the list is agreed, biomedical installation and after-sales support are quoted separately. Browse the theatre and ICU catalogue, then request a quote with the room size, power supply and whether the same order includes recovery or ICU.',
+      'Once the list is agreed, operating theatre installation and user training are quoted with the equipment. Browse the theatre and ICU catalogue, then request a quote with the room size, power supply and whether the same order includes recovery or ICU.',
     ],
     stepsHeading: 'Operating theatre setup list',
     steps: [

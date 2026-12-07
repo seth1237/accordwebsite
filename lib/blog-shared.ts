@@ -132,5 +132,5 @@ export function isUsableBlogImage(url?: string) {
   if (!url) return false
   const value = url.trim().toLowerCase()
   if (!value) return false
-  return !value.includes('/logo.png') && !value.includes('/logo.') && !value.endsWith('product-placeholder.svg')
+  return !value.includes('/logo.png') && !value.includes('/logo.') && !value.includes('logo-christmas') && !value.endsWith('product-placeholder.svg')
 }
