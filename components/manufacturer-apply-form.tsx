@@ -2,12 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { readApiJson } from '@/lib/api-response'
 
-type ApiResponse<T> = {
-  success?: boolean
-  message?: string
-  data?: T
-}
+/** Soft limit until Nginx `client_max_body_size` is raised above the default 1m. */
+const MAX_BROCHURE_BYTES = 900 * 1024
 
 export function ManufacturerApplyForm() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -25,7 +23,9 @@ export function ManufacturerApplyForm() {
       if (brochure) {
         const isPdf = brochure.type === 'application/pdf' || brochure.name.toLowerCase().endsWith('.pdf')
         if (!isPdf) throw new Error('Upload a PDF brochure')
-        if (brochure.size > 20 * 1024 * 1024) throw new Error('Upload a brochure under 20MB')
+        if (brochure.size > MAX_BROCHURE_BYTES) {
+          throw new Error('Brochure PDF must be under 900KB for now. Compress the file, or clear the brochure field and submit — we will still email the team.')
+        }
       }
 
       const response = await fetch('/api/manufacturers/apply', {
@@ -33,11 +33,11 @@ export function ManufacturerApplyForm() {
         body: new FormData(form),
         signal: AbortSignal.timeout(120_000),
       })
-      const payload = await response.json() as ApiResponse<{ token?: string }>
+      const payload = await readApiJson<{ token?: string }>(response)
       if (!response.ok || payload.success !== true) throw new Error(payload.message || 'Could not submit')
       setStatus('sent')
       setToken(payload.data?.token || '')
-      setMessage('Application received. Save your reference token to check status later.')
+      setMessage('Application received. Save your reference token to check status later. A confirmation email has been sent.')
       form.reset()
     } catch (error) {
       setStatus('error')
@@ -54,7 +54,10 @@ export function ManufacturerApplyForm() {
       <label>Website<input name="website" type="url" placeholder="https://" /></label>
       <label>Products of interest<textarea name="productsOfInterest" rows={4} placeholder="Lines, brands, or product names you want listed" /></label>
       <label>Notes<textarea name="notes" rows={4} /></label>
-      <label>Brochure (PDF)<input name="brochure" type="file" accept="application/pdf,.pdf" /></label>
+      <label>
+        Brochure (PDF, optional, under 20MB)
+        <input name="brochure" type="file" accept="application/pdf,.pdf" />
+      </label>
       <button className="button button-primary" disabled={status === 'sending'}>
         {status === 'sending' ? 'Submitting…' : 'Submit application'}
       </button>

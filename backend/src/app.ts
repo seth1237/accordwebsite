@@ -829,7 +829,12 @@ app.get('/api/auth/me', (c) => {
 
 app.post('/api/manufacturers/apply', async (c) => {
   if (!isStoreConfigured()) return c.json({ success: false, message: 'Applications are not available right now' }, 503)
-  const form = await c.req.formData()
+  let form: FormData
+  try {
+    form = await c.req.formData()
+  } catch {
+    return c.json({ success: false, message: 'Could not read the application form. If you attached a large brochure, try a smaller PDF or submit without the file.' }, 413)
+  }
   const companyName = formText(form, 'companyName')
   const email = formText(form, 'email')
   const contactName = formText(form, 'contactName')

@@ -5,6 +5,7 @@ import { FileText } from 'lucide-react'
 import { JOB_DEPARTMENTS, JOB_WORKING_TERMS } from '@/lib/jobs'
 import { CvUploadOverlay } from '@/components/cv-upload-overlay'
 import { SiteToast } from '@/components/site-toast'
+import { readApiJson } from '@/lib/api-response'
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -61,7 +62,7 @@ export function JobApplyForm() {
     if (!prefersReducedMotion()) setOverlay('Sending your application')
     try {
       const response = await fetch('/api/jobs/apply', { method: 'POST', body: new FormData(form) })
-      const payload = await response.json().catch(() => ({}))
+      const payload = await readApiJson(response)
       if (!response.ok || payload.success === false) throw new Error(payload.message || 'Could not submit')
       form.reset()
       setFileName('')

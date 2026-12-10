@@ -37,6 +37,8 @@ PORT=4140 HOSTNAME=127.0.0.1 npm run start
 
 Do not run `next dev` or `next start` on the VPS. This app builds a standalone server; `npm run start` copies CSS/JS into it and runs `node .next/standalone/server.js`. Point Nginx at that port with HTTPS for `accordmedical.co.ke`. Restart PM2 after the build so it is not still serving an old `next start` / `next dev` process.
 
+Manufacturer brochures and job CVs need `client_max_body_size 50m;` in Nginx (see `deploy/nginx-upload-limit.conf`). The default 1m limit returns HTML 413 and breaks the apply forms.
+
 ## Admin
 
 - URL: `https://accordmedical.co.ke/admin/login`

@@ -18,6 +18,14 @@ function withDomain(address: string) {
   return `${address}@accordmedical.co.ke`
 }
 
+const INFO_MAILBOX = 'info@accordmedical.co.ke'
+
+function staffAddresses(value: string) {
+  return splitAddresses(value)
+    .map(withDomain)
+    .filter((address) => address.toLowerCase() !== INFO_MAILBOX)
+}
+
 export function isMailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
 }
@@ -56,7 +64,7 @@ export async function sendSiteMail(input: {
   const from = process.env.SMTP_FROM || process.env.SMTP_USER || ''
   const to = [...new Set(input.to.map(withDomain))]
   const cc = [...new Set(
-    (input.cc === undefined ? splitAddresses(process.env.MAIL_CC || 'seth@accordmedical.co.ke') : input.cc).map(withDomain),
+    staffAddresses(input.cc === undefined ? (process.env.MAIL_CC || 'seth@accordmedical.co.ke') : input.cc.join(',')),
   )].filter((address) => !to.includes(address))
   if (!to.length) return false
   await transporter().sendMail({
@@ -77,16 +85,16 @@ export async function sendSiteMail(input: {
 }
 
 export function jobNotifyList() {
-  return splitAddresses(
-    process.env.MAIL_JOB_TO || 'hr@accordmedical.co.ke, geoffrey.nato@accordmedical.co.ke, info@accordmedical.co.ke',
-  ).map(withDomain)
+  return staffAddresses(
+    process.env.MAIL_JOB_TO || 'hr@accordmedical.co.ke, geoffrey.nato@accordmedical.co.ke',
+  )
 }
 
 export function manufacturerNotifyList() {
-  return splitAddresses(
+  return staffAddresses(
     process.env.MAIL_MANUFACTURER_TO
-      || 'info@accordmedical.co.ke, admin@accordmedical.co.ke, b.maingi@accordmedical.co.ke, geoffrey.nato@accordmedical.co.ke',
-  ).map(withDomain)
+      || 'admin@accordmedical.co.ke, b.maingi@accordmedical.co.ke, geoffrey.nato@accordmedical.co.ke',
+  )
 }
 
 function escapeHtml(value: string) {
@@ -164,21 +172,30 @@ export async function notifyManufacturerInterest(input: {
     ['Brochure', input.brochure?.filename || 'No file attached'],
   ]
   const text = rows.filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`).join('\n')
-  await sendSiteMail({
-    to: manufacturerNotifyList(),
-    replyTo: input.email,
-    subject: `Manufacturer interest — ${input.companyName}`,
-    text,
-    html: `<p>A manufacturer showed interest on accordmedical.co.ke.</p>${detailsTable(rows)}${input.brochure ? '<p>The brochure is attached.</p>' : ''}`,
-    attachments: input.brochure ? [input.brochure] : [],
-  })
+  const staff = manufacturerNotifyList()
+  if (!staff.length) {
+    console.error('[mail] manufacturer notify list is empty')
+  } else {
+    await sendSiteMail({
+      to: staff,
+      replyTo: input.email,
+      subject: `Manufacturer application — ${input.companyName}`,
+      text,
+      html: `<p>A manufacturer application was submitted on accordmedical.co.ke.</p>${detailsTable(rows)}${input.brochure ? '<p>The brochure is attached.</p>' : ''}`,
+      attachments: input.brochure ? [input.brochure] : [],
+    })
+  }
   const firstName = input.contactName.trim().split(/\s+/)[0] || input.contactName
   const thanks = `Hello ${firstName},\n\nThank you for applying. We have received your application.\n\nAccord Medical Supplies Ltd`
-  await sendSiteMail({
-    to: [input.email],
-    cc: [],
-    subject: 'Thank you for applying',
-    text: thanks,
-    html: `<p>Hello ${escapeHtml(firstName)},</p><p>Thank you for applying. We have received your application.</p><p>Accord Medical Supplies Ltd</p>`,
-  })
+  try {
+    await sendSiteMail({
+      to: [input.email],
+      cc: [],
+      subject: 'Thank you for applying',
+      text: thanks,
+      html: `<p>Hello ${escapeHtml(firstName)},</p><p>Thank you for applying. We have received your application.</p><p>Accord Medical Supplies Ltd</p>`,
+    })
+  } catch (error) {
+    console.error('[mail] manufacturer thank-you failed', error instanceof Error ? error.message : error)
+  }
 }
