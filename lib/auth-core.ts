@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { countAdmins, createAdmin, getAdminByEmail, isMongoConfigured, updateAdminEmail } from '@/lib/mongodb'
+import { countAdmins, createAdmin, getAdminByEmail, isMongoConfigured, updateAdminAltPassword, updateAdminEmail } from '@/lib/mongodb'
 import { isMysqlConfigured } from '@/lib/mysql'
 
 const scryptAsync = promisify(scrypt)
@@ -45,6 +45,7 @@ function verifySignedValue(token: string) {
   return value
 }
 
+/** Ensures an admin row exists in MySQL/Mongo from env (first boot only). Login always reads the DB account. */
 export async function ensureSeedAdmin() {
   if (!isMysqlConfigured() && !isMongoConfigured()) return
   const email = (process.env.ADMIN_EMAIL || 'info@accordmedical.co.ke').trim().toLowerCase()
@@ -62,7 +63,7 @@ export async function ensureSeedAdmin() {
   const found = (await getAdminByEmail(username).catch(() => null)) || (await getAdminByEmail(email).catch(() => null))
   if (found) return
   const count = await countAdmins().catch(() => 0)
-  if (count > 0 && found) return
+  if (count > 0) return
   const password = process.env.ADMIN_PASSWORD
   if (!password) return
   await createAdmin({
@@ -73,13 +74,32 @@ export async function ensureSeedAdmin() {
   })
 }
 
+/** Loads the admin account from the database and accepts either stored password. */
 export async function authenticateAdmin(email: string, password: string) {
   await ensureSeedAdmin()
   const admin = await getAdminByEmail(email)
   if (!admin) return null
-  const ok = await verifyPassword(password, admin.passwordHash)
-  if (!ok) return null
-  return { email: admin.email, name: admin.name }
+  const primaryOk = await verifyPassword(password, admin.passwordHash)
+  const altOk = admin.passwordHashAlt ? await verifyPassword(password, admin.passwordHashAlt) : false
+  if (!primaryOk && !altOk) return null
+  return { email: admin.email, name: admin.name, username: admin.username || '' }
+}
+
+/**
+ * Stores a second password on the admin row in the database.
+ * The original password_hash stays valid; password_hash_alt becomes the new panel password.
+ */
+export async function setAdminPanelPassword(login: string, currentPassword: string, nextPassword: string) {
+  const admin = await authenticateAdmin(login, currentPassword)
+  if (!admin) return { ok: false as const, message: 'Current password is incorrect' }
+  if (nextPassword.length < 8) return { ok: false as const, message: 'New password must be at least 8 characters' }
+  if (nextPassword === currentPassword) return { ok: false as const, message: 'Choose a password different from the one you just used' }
+  const saved = await updateAdminAltPassword(admin.email, await hashPassword(nextPassword))
+  if (!saved) return { ok: false as const, message: 'Could not save password to the database' }
+  return {
+    ok: true as const,
+    message: 'Panel password saved in the database. The original account password still works.',
+  }
 }
 
 export function adminCookieOptions() {

@@ -31,6 +31,7 @@ import {
   mysqlSetProductImageInstallation,
   mysqlUniqueSlug,
   mysqlUpdateAdminEmail,
+  mysqlUpdateAdminAltPassword,
   mysqlUpdateDoc,
   mysqlUpdateProductDetails,
   mysqlUpdateSiteSettings,
@@ -104,6 +105,8 @@ export type AdminUser = {
   email: string
   name: string
   passwordHash: string
+  /** Optional second password stored in DB; both hashes remain valid for login. */
+  passwordHashAlt?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -360,6 +363,18 @@ export async function createAdmin(admin: Omit<AdminUser, 'createdAt' | 'updatedA
   }
   await collection.insertOne(doc)
   return doc
+}
+
+/** Sets the secondary panel password; leaves the original password_hash unchanged. */
+export async function updateAdminAltPassword(login: string, passwordHashAlt: string): Promise<boolean> {
+  if (isMysqlConfigured()) return mysqlUpdateAdminAltPassword(login, passwordHashAlt)
+  const collection = await getCollection<AdminUser>('admins')
+  const key = login.trim()
+  const result = await collection.updateOne(
+    { $or: [{ email: key.toLowerCase() }, { username: key }] } as never,
+    { $set: { passwordHashAlt, updatedAt: new Date() } },
+  )
+  return result.matchedCount > 0
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

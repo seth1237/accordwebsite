@@ -3,7 +3,7 @@ import { cors } from 'hono/cors'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
-import { ADMIN_COOKIE, CUSTOMER_COOKIE, adminCookieOptions, authenticateAdmin, createAdminSessionValue, createCustomerSessionValue, customerCookieOptions, parseAdminSessionValue, parseCustomerSessionValue } from '../../lib/auth-core'
+import { ADMIN_COOKIE, CUSTOMER_COOKIE, adminCookieOptions, authenticateAdmin, createAdminSessionValue, createCustomerSessionValue, customerCookieOptions, parseAdminSessionValue, parseCustomerSessionValue, setAdminPanelPassword } from '../../lib/auth-core'
 import { slugifyName } from '../../lib/catalog'
 import { createCatalogCategory, createCatalogProduct, deleteCatalogProduct, getCatalog, getCatalogProduct, getPriceVisibility, importProductsFromCsv, updateCatalogProduct } from '../../lib/catalog-data'
 import { csvIds } from '../../lib/content'
@@ -1219,6 +1219,26 @@ app.post('/api/admin/settings', async (c) => {
   const body = z.object({ showPrices: z.boolean() }).parse(await c.req.json())
   const settings = await updateSiteSettings({ showPrices: body.showPrices })
   return c.json({ success: true, showPrices: settings.showPrices })
+})
+
+app.post('/api/admin/password', async (c) => {
+  const auth = requireAdmin(c)
+  if (auth.error || !auth.session) return c.json(auth.error || { success: false, message: 'Sign in required' }, auth.status || 401)
+  try {
+    const body = z.object({
+      currentPassword: z.string().min(1),
+      newPassword: z.string().min(8).max(128),
+      confirmPassword: z.string().min(8).max(128),
+    }).parse(await c.req.json())
+    if (body.newPassword !== body.confirmPassword) {
+      return c.json({ success: false, message: 'New password and confirmation do not match' }, 400)
+    }
+    const result = await setAdminPanelPassword(auth.session.email, body.currentPassword, body.newPassword)
+    if (!result.ok) return c.json({ success: false, message: result.message }, 400)
+    return c.json({ success: true, message: result.message })
+  } catch (error) {
+    return c.json({ success: false, message: error instanceof Error ? error.message : 'Could not update password' }, 400)
+  }
 })
 
 app.post('/api/admin/product-details', async (c) => {

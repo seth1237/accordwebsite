@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
         password: form.get('password'),
       }),
     })
-    const payload = await response.json()
+    const payload = await response.json().catch(() => ({}))
     setSending(false)
     if (!response.ok) {
       setError(payload.message || 'Could not sign in')
@@ -35,12 +35,26 @@ export default function AdminLoginPage() {
   return (
     <main className="login-shell">
       <form className="login-card" onSubmit={onSubmit}>
-        <Logo />
-        <h1>Admin sign in</h1>
-        <label>Username or email<input name="email" type="text" required autoComplete="username" defaultValue="" placeholder="accordm_makori" /></label>
-        <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
-        {error && <p className="form-error">{error}</p>}
-        <button className="button button-primary" disabled={sending}>{sending ? 'Signing in…' : 'Sign in'}</button>
+        <div className="login-brand">
+          <Logo />
+        </div>
+        <div className="login-copy">
+          <span className="login-eyebrow">Accord Medical Supplies</span>
+          <h1>Admin sign in</h1>
+          <p>Sign in with your username or email to manage the catalogue.</p>
+        </div>
+        <label>
+          Username or email
+          <input name="email" type="text" required autoComplete="username" defaultValue="" placeholder="" />
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" required autoComplete="current-password" />
+        </label>
+        {error ? <p className="form-error">{error}</p> : null}
+        <button className="button button-primary login-submit" disabled={sending}>
+          {sending ? 'Signing in…' : 'Sign in'}
+        </button>
       </form>
     </main>
   )

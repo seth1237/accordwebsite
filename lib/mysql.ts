@@ -384,6 +384,7 @@ async function applyMysqlSchema() {
   await mysqlAddColumnIfMissing('accord_nx_products', 'checkout', `checkout TINYINT(1) NOT NULL DEFAULT 0`)
   await mysqlAddColumnIfMissing('accord_nx_product_performance', 'carts', `carts INT NOT NULL DEFAULT 0`)
   await mysqlAddColumnIfMissing('accord_nx_product_performance', 'last_carted_at', `last_carted_at DATETIME NULL`)
+  await mysqlAddColumnIfMissing('accord_nx_admins', 'password_hash_alt', `password_hash_alt VARCHAR(255) NULL`)
   await pool.query(`
     CREATE TABLE IF NOT EXISTS accord_nx_site_visits (
       visit_date DATE NOT NULL,
@@ -583,6 +584,7 @@ type AdminRow = RowDataPacket & {
   email: string
   name: string
   password_hash: string
+  password_hash_alt?: string | null
   created_at: Date
   updated_at: Date
 }
@@ -619,9 +621,11 @@ type DocRow = RowDataPacket & {
 function mapAdmin(row: AdminRow): AdminUser {
   return {
     _id: String(row.id),
+    username: row.username || undefined,
     email: row.email,
     name: row.name,
     passwordHash: row.password_hash,
+    passwordHashAlt: row.password_hash_alt || undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -861,6 +865,7 @@ export async function mysqlCreateAdmin(input: { username?: string; email: string
   )
   return {
     _id: String(result.insertId),
+    username,
     email,
     name: input.name,
     passwordHash: input.passwordHash,
@@ -876,6 +881,18 @@ export async function mysqlUpdateAdminEmail(fromEmail: string, toEmail: string) 
     'UPDATE accord_nx_admins SET email = ?, updated_at = ? WHERE email = ?',
     [toEmail.trim().toLowerCase(), new Date(), fromEmail.trim().toLowerCase()],
   )
+}
+
+export async function mysqlUpdateAdminAltPassword(login: string, passwordHashAlt: string) {
+  const key = login.trim()
+  if (!key || !passwordHashAlt) return false
+  await ensureMysqlSchema()
+  const pool = await getPool()
+  const [result] = await pool.query<ResultSetHeader>(
+    'UPDATE accord_nx_admins SET password_hash_alt = ?, updated_at = ? WHERE email = ? OR username = ?',
+    [passwordHashAlt, new Date(), key.toLowerCase(), key],
+  )
+  return result.affectedRows > 0
 }
 
 export async function mysqlListCatalogues(erpProductId?: string) {
