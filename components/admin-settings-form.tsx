@@ -80,9 +80,6 @@ export function AdminSettingsForm({ showPrices }: { showPrices: boolean }) {
         <div className="setting-row" style={{ alignItems: 'flex-start', flexDirection: 'column' }}>
           <div>
             <h3>Admin login password</h3>
-            <span>
-              Saves a second password on the admin account in the database. Login always loads that account from the database. The original password stays valid alongside the new one.
-            </span>
           </div>
           <form className="admin-job-form" style={{ width: '100%', maxWidth: 420, marginTop: 14 }} onSubmit={savePassword}>
             <label>

@@ -98,7 +98,7 @@ export async function setAdminPanelPassword(login: string, currentPassword: stri
   if (!saved) return { ok: false as const, message: 'Could not save password to the database' }
   return {
     ok: true as const,
-    message: 'Panel password saved in the database. The original account password still works.',
+    message: 'Password saved.',
   }
 }
 
